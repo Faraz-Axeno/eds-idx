@@ -3,11 +3,12 @@ import {
 } from '../../scripts/aem.js';
 import { findFragment } from '../../scripts/utils/hierarchy.js';
 import {
-  DEFAULT_CTA, socialCta, legalCta, token,
+  linkCta, socialCta, legalCta,
 } from '../../scripts/utils/datalayer.js';
 import { decorateExternalLinks } from '../../scripts/scripts.js';
 import decorateGlitch from '../../scripts/utils/glitch.js';
 import { getPageDealer } from '../../scripts/utils/dealer-api.js';
+import applyDealerName from '../../scripts/utils/dealer-name.js';
 
 // accessible-name labels per platform key (used when the link has no visible text)
 const SOCIAL_LABELS = {
@@ -174,9 +175,8 @@ function buildExplore(section) {
     const a = li.querySelector('a');
     if (a) {
       a.classList.add('item', 'is-link');
-      // teaser-footer (not footer:explore) — location must stay in the
-      // agreed vocabulary; "explore" is a group label, not a location
-      a.dataset.cta = `teaser-footer:${token(text(a)) || 'not-set'}:view`;
+      // location is the block name; "explore" is a group label
+      if (!a.dataset.cta) a.dataset.cta = linkCta(a, 'footer', text(a));
       a.dataset.ctaPosition = index + 1;
       list.append(a);
     } else if (text(li)) {
@@ -550,9 +550,8 @@ export default async function decorate(block) {
   }
   start.append(meta);
 
-  // legal links: the analytics token is the bare topic ("privacy"), so drop a trailing "Policy"
   [...legalGroup.children].forEach((a, index) => {
-    a.dataset.cta = legalCta(text(a).replace(/\s*policy\s*$/i, ''));
+    if (!a.dataset.cta) a.dataset.cta = legalCta(text(a));
     a.dataset.ctaPosition = index + 1;
   });
   if (legalGroup.children.length) start.append(legalGroup);
@@ -565,7 +564,12 @@ export default async function decorate(block) {
     const primary = reserveLink.classList.contains('primary');
     const secondary = reserveLink.classList.contains('secondary');
     if (!primary && !secondary) reserveLink.classList.add('register', 'plain');
-    if (!reserveLink.dataset.cta) reserveLink.dataset.cta = DEFAULT_CTA.footerRegister;
+    if (!reserveLink.dataset.cta) {
+      reserveLink.dataset.cta = linkCta(reserveLink, 'footer', text(reserveLink));
+    }
+    if (!reserveLink.dataset.ctaPosition) reserveLink.dataset.ctaPosition = '1';
+    // readable cta.text: set before the glitch effect splits the label into letters
+    if (!reserveLink.dataset.ctaText) reserveLink.dataset.ctaText = text(reserveLink);
     // primary CTAs get the same glitch hover as the hero's
     if (primary) decorateGlitch(reserveLink);
     cta.append(reserveLink);
@@ -666,6 +670,12 @@ export default async function decorate(block) {
   footer.append(inner);
   // social links (facebook, instagram, x, linkedin) open in a new tab
   decorateExternalLinks(footer);
+  footer.querySelectorAll('a[href^="tel:"]').forEach((a) => {
+    a.dataset.cta = 'footer:phone:call';
+    a.dataset.ctaText = a.textContent.trim();
+  });
+  // dealer pages: the page title as the dealer's name in the footer's text
+  applyDealerName(footer);
   pointMapLinks(footer);
   // the Dealer API's point, once it answers (dealer pages only)
   getPageDealer().then((info) => {

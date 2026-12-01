@@ -1,6 +1,6 @@
 import { createOptimizedPicture, decorateIcons, loadCSS } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
-import { DEFAULT_CTA } from '../../scripts/utils/datalayer.js';
+import { linkCta, trackInteraction } from '../../scripts/utils/datalayer.js';
 import decorateGlitch from '../../scripts/utils/glitch.js';
 import createScrollIndicator from '../../scripts/utils/scroll-indicator.js';
 import { setAudible, trackSettled } from '../../scripts/utils/sound-fade.js';
@@ -468,8 +468,11 @@ function decorateContent(block, textCell, { inlineLinks = false } = {}) {
       label.textContent = cta.textContent.trim();
       cta.textContent = '';
       cta.append(label);
-      // data-layer id for the first CTA
-      if (i === 0 && !cta.dataset.cta) cta.dataset.cta = DEFAULT_CTA.heroRegister;
+
+      if (!cta.dataset.cta) cta.dataset.cta = linkCta(cta, 'hero', label.textContent);
+      cta.dataset.ctaPosition = String(i + 1);
+      // readable cta.text: set before the glitch effect splits the label into letters
+      if (!cta.dataset.ctaText) cta.dataset.ctaText = label.textContent.trim();
       if (solid) {
         decorateGlitch(cta, label);
         const icon = document.createElement('span');
@@ -715,7 +718,12 @@ function wireCarousel(block, items, slides, thumbs, nav, fill, onShow, options =
     if (i === index) sync();
   }, true);
 
-  thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => {
+  thumbs.forEach((thumb, i) => thumb.addEventListener('click', (e) => {
+    if (i !== index) {
+      trackInteraction(thumb, 'carousel-select', {
+        value: `slide-${i + 1}`, index: i + 1, total: thumbs.length,
+      }, e);
+    }
     // a wrapping step says its way in data-direction; a plain pick compares positions
     const { direction } = thumb.dataset;
     delete thumb.dataset.direction;
@@ -952,6 +960,10 @@ function buildCarousel(block, bg, rows, firstScreen, globalText) {
     thumb.type = 'button';
     thumb.className = 'slide-thumb';
     thumb.setAttribute('aria-label', `Show slide ${i + 1} of ${items.length}`);
+    thumb.dataset.cta = `hero:slide-${i + 1}:view`;
+    thumb.dataset.ctaPosition = String(i + 1);
+    thumb.dataset.ctaText = `Show slide ${i + 1} of ${items.length}`;
+    thumb.dataset.ui = 'carousel-select';
     if (!i) thumb.setAttribute('aria-current', 'true');
     // a video without a thumbnail: its first frame, loaded after the page
     const still = media.desktop?.video || media.mobile?.video;

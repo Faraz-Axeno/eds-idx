@@ -104,7 +104,14 @@ function decorateLink(a) {
   }
 
   const action = CTA_ACTION[a.dataset.contact];
-  if (action) a.dataset.cta = `${LOCATION}:${token(label) || 'not-set'}:${action}`;
+  if (action) {
+    // tel: / mailto: use the fixed interests (the link text is the number or
+    // address); maps and social links use the heading label above the link
+    const interest = ['email', 'phone'].includes(a.dataset.contact)
+      ? a.dataset.contact
+      : token(label) || 'not-set';
+    a.dataset.cta = `${LOCATION}:${interest}:${action}`;
+  }
 }
 
 /**

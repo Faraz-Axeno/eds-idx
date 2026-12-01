@@ -1,7 +1,23 @@
 import { inEditor } from '../../scripts/utils/common.js';
 import decorateBrochure from '../../scripts/utils/brochure.js';
+import { linkCta, token } from '../../scripts/utils/datalayer.js';
 
 const SHOWN = 'is-shown';
+const LOCATION = 'floater';
+
+function tagCta(el, index) {
+  if (!el.dataset.cta) {
+    el.dataset.cta = linkCta(el, LOCATION);
+  }
+  // the whole label for cta.text: the bar cuts long ones short (limitText)
+  if (!el.dataset.ctaText) el.dataset.ctaText = el.textContent.replace(/\s+/g, ' ').trim();
+  if (index !== undefined) {
+    el.dataset.ctaPosition = String(index + 1);
+  }
+}
+
+const AWAY = 'is-away';
+const RECHECK_MS = 1000;
 const MAX_CHARS = 18;
 
 // cuts the text to MAX_CHARS, ending in …; the whole text stays the tooltip and accessible name
@@ -40,8 +56,12 @@ function buildBrochure(cell) {
   brochure.append(label.previousElementSibling, label);
   if (!decorateBrochure(brochure, 'floater-brochure-links')) return null;
   const toggle = brochure.querySelector('.brochure-toggle');
-  toggle.classList.add('floater-link');
-  toggle.dataset.glitch = '';
+  if (toggle) {
+    toggle.classList.add('floater-link');
+    toggle.dataset.glitch = '';
+    tagCta(toggle);
+  }
+  brochure.querySelectorAll('.brochure-links a[href]').forEach(tagCta);
   return brochure;
 }
 
@@ -61,12 +81,13 @@ function buildItems(cell) {
   if (anchors.length && !anchors.some((a) => a.classList.contains('button'))) {
     anchors.at(-1).classList.add('button', 'primary');
   }
-  anchors.forEach((a) => {
+  anchors.forEach((a, index) => {
     if (!a.classList.contains('button')) {
       a.classList.add('floater-link');
       a.dataset.glitch = '';
     }
-    if (/\.pdf$/i.test(new URL(a.href).pathname)) a.setAttribute('download', '');
+    if (/\.pdf$/i.test(new URL(a.href, window.location.href).pathname)) a.setAttribute('download', '');
+    tagCta(a, index);
   });
   return items;
 }
@@ -94,17 +115,47 @@ function watchSections(bar) {
   const sections = [...document.querySelectorAll('main > .section.show-floater')];
   if (!sections.length) return;
   const inView = new Set();
+  let shown = false;
+  let away = false;
+  const apply = () => {
+    const visible = shown && !away;
+    if (!visible) bar.querySelector('.brochure-toggle[aria-expanded="true"]')?.click();
+    bar.inert = !visible;
+  };
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(({ target, isIntersecting }) => {
       if (isIntersecting) inView.add(target);
       else inView.delete(target);
     });
-    const shown = inView.size > 0;
+    shown = inView.size > 0;
     bar.classList.toggle(SHOWN, shown);
-    if (!shown) bar.querySelector('.brochure-toggle[aria-expanded="true"]')?.click();
-    bar.inert = !shown;
+    apply();
   }, { rootMargin: '-49% 0px -50% 0px' });
   sections.forEach((section) => observer.observe(section));
+
+  let frame = 0;
+  let until = 0;
+  const check = () => {
+    frame = performance.now() < until ? requestAnimationFrame(check) : 0;
+    const room = bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0);
+    const line = window.innerHeight - room;
+    const covers = [...document.querySelectorAll('[data-floater-avoid]')].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > line && r.top < window.innerHeight;
+    });
+    if (covers === away) return;
+    away = covers;
+    bar.classList.toggle(AWAY, away);
+    apply();
+  };
+  const schedule = () => {
+    until = performance.now() + RECHECK_MS;
+    if (!frame) frame = requestAnimationFrame(check);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  document.addEventListener('snap:end', schedule);
+  schedule();
 }
 
 /**
@@ -126,9 +177,14 @@ function publishRoom(bar) {
  * @param {Element} block
  */
 export default function decorate(block) {
+  block.dataset.blockName = 'floater';
+  block.dataset.blockType = 'nav';
+  block.dataset.variant = block.classList.contains('dark') ? 'dark' : 'glass';
+
   const [nameRow, textRow, linksRow] = [...block.children];
   const name = nameRow?.textContent.trim() || '';
   const text = textRow?.textContent.trim() || '';
+  if (name) block.dataset.componentTitle = token(name);
   if (inEditor()) {
     block.classList.add('is-editing');
     return;
@@ -145,7 +201,9 @@ export default function decorate(block) {
       const span = document.createElement('span');
       span.className = className;
       span.textContent = value;
-      limitText(span);
+      // the Text (e.g. the starting price) is shown whole; it only ends in … when the bar can't
+      // fit it (floater.css)
+      if (className === 'floater-name') limitText(span);
       intro.append(span);
     });
     parts.push(intro);

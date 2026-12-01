@@ -1,6 +1,7 @@
 // Cards "Features" style (product page: Performance, Technology, Safety).
 
 import { createOptimizedPicture } from '../../scripts/aem.js';
+import { token, trackInteraction } from '../../scripts/utils/datalayer.js';
 
 // html class read by section-snap.js and styles.css to hold the page still (as blocks/modal)
 const OPEN_CLASS = 'is-modal-open';
@@ -353,9 +354,9 @@ function decorateProgress(block, ul) {
 }
 
 /**
- * Stat tiles, more than four: a light arrow at each end of the row, shown only while there is
- * more that way (and only while the row scrolls at all). A click moves on a view: the four
- * tiles across on desktop, a page of four on phones (the row's width and one gap)
+ * Stat tiles, more than four: a light arrow for each way, disabled while there is no
+ * more that way (none while the row does not scroll). A click moves on a view: the four
+ * tiles across on desktop, the next two on phones (the row's width and one gap)
  * @param {Element} block
  * @param {HTMLUListElement} ul
  */
@@ -376,14 +377,31 @@ function wireRailArrows(block, ul) {
     frame = 0;
     const room = ul.scrollWidth - ul.clientWidth;
     const at = Math.abs(ul.scrollLeft);
-    prev.hidden = room <= 1 || at <= 1;
-    next.hidden = room <= 1 || at >= room - 1;
+    prev.hidden = room <= 1;
+    next.hidden = room <= 1;
+    prev.disabled = at <= 1;
+    next.disabled = at >= room - 1;
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
   const move = (dir) => {
-    const gap = parseFloat(getComputedStyle(ul).columnGap) || 0;
+    const style = getComputedStyle(ul);
+    const view = ul.clientWidth - 2 * parseFloat(style.paddingLeft);
+    const gap = parseFloat(style.columnGap) || 0;
+    const pad = parseFloat(style.scrollPaddingInlineStart) || 0;
+    const room = ul.scrollWidth - ul.clientWidth;
+    const rowLeft = ul.getBoundingClientRect().left;
+    const from = ul.scrollLeft;
+    const reach = view + gap + 1;
+    const ahead = [...ul.children]
+      .filter((li) => getComputedStyle(li).scrollSnapAlign !== 'none')
+      .map((li) => from + li.getBoundingClientRect().left - rowLeft - pad)
+      .map((at) => Math.min(room, Math.max(0, at)))
+      .filter((at) => dir * (at - from) > 1)
+      .sort((a, b) => dir * (a - b));
+    const within = ahead.filter((at) => Math.abs(at - from) <= reach);
+    const left = within.at(-1) ?? ahead[0] ?? from + dir * (view + gap);
     const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-    ul.scrollBy({ left: dir * (block.clientWidth + gap), behavior: smooth ? 'smooth' : 'auto' });
+    ul.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
   };
   prev.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
@@ -677,11 +695,20 @@ export default function decorateFeatures(block, ul) {
     }, () => {}).finally(() => { swapping = false; });
   };
 
+  // feature-next / feature-close name the card being left or closed
+  const trackFeature = (action, i, e) => trackInteraction(block, action, {
+    value: cards[i]?.name, index: i + 1, total: cards.length,
+  }, e);
+  const userClose = (e) => {
+    if (dialog.open && !closing) trackFeature('feature-close', current, e);
+    requestClose();
+  };
+
   // Escape: closed the same way as the close button (Chrome may close at once on a second
   // Escape; the close handler below tidies up either way)
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
-    requestClose();
+    userClose(e);
   });
   dialog.addEventListener('close', () => {
     stop();
@@ -696,9 +723,12 @@ export default function decorateFeatures(block, ul) {
     }
     back.focus({ preventScroll: true, focusVisible: !byPointer });
   });
-  parts.close.addEventListener('click', requestClose);
-  parts.back.addEventListener('click', requestClose);
-  parts.next?.addEventListener('click', showNext);
+  parts.close.addEventListener('click', userClose);
+  parts.back.addEventListener('click', userClose);
+  parts.next?.addEventListener('click', (e) => {
+    if (!swapping) trackFeature('feature-next', current, e);
+    showNext();
+  });
 
   cards.forEach((card, i) => {
     const button = document.createElement('button');
@@ -708,6 +738,11 @@ export default function decorateFeatures(block, ul) {
     button.setAttribute('aria-label', `More about ${card.name}`);
     button.innerHTML = '<span class="ft-open-icon" aria-hidden="true"></span>';
     buttons[i] = button;
+    // cta.text is the card title, not the whole card's text
+    card.li.dataset.cta = `cards:${token(card.name) || 'not-set'}:view`;
+    card.li.dataset.ctaPosition = String(i + 1);
+    card.li.dataset.ctaText = card.name;
+    card.li.dataset.ui = 'feature-open';
     button.addEventListener('keydown', () => button.classList.remove('is-quiet-focus'));
     // a stat tile's "+" follows its value; an image card's sits in its corner
     const statTitle = card.li.classList.contains('is-stat') && card.li.querySelector('.ft-title');
@@ -716,6 +751,7 @@ export default function decorateFeatures(block, ul) {
     card.li.addEventListener('click', (e) => {
       if (e.target.closest('a')) return;
       byPointer = e.detail > 0;
+      if (!dialog.open) trackFeature('feature-open', i, e);
       open(i);
     });
     // the larger picture starts loading as the pointer or focus reaches the card

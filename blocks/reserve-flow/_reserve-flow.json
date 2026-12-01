@@ -77,6 +77,13 @@
           "valueType": "string",
           "name": "priceNote",
           "label": "Price Note"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "modelLine",
+          "label": "Model Line",
+          "description": "The model name exactly as in the product master, e.g. COMBAT. Sent with the reservation; shoppers do not see it."
         }
       ]
     },
@@ -95,7 +102,7 @@
               "value": "details"
             },
             {
-              "name": "Step 1 – consent text",
+              "name": "Step 1 – consents (privacy, then marketing after Enter)",
               "value": "consent"
             },
             {
@@ -105,22 +112,6 @@
             {
               "name": "Step 2 – heading and variant label",
               "value": "configure"
-            },
-            {
-              "name": "Payment pending",
-              "value": "pending"
-            },
-            {
-              "name": "Payment failed",
-              "value": "failed"
-            },
-            {
-              "name": "Reserved screen (text + background)",
-              "value": "reserved"
-            },
-            {
-              "name": "Reserved screen – car image",
-              "value": "reserved-car"
             },
             {
               "name": "Price label on mobile",
@@ -191,7 +182,7 @@
           "valueType": "string",
           "name": "code",
           "label": "Code",
-          "description": "Code sent with the reservation to identify this variant or colour (e.g. NG01). Shoppers see the name, not the code."
+          "description": "Product-master name sent with the reservation to identify this variant or colour, exactly as the master has it (e.g. JX5, TAWANG WHITE, BLUE-WHITE). Shoppers see the name, not the code. Empty: the name is sent."
         },
         {
           "component": "text",
@@ -207,6 +198,13 @@
               "interior"
             ]
           }
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "variants",
+          "label": "Available with Variant(s)",
+          "description": "Exterior and interior colours only. Variant names or codes this colour is offered with, separated by commas (e.g. JX7, JX5). Empty: every variant."
         }
       ]
     }

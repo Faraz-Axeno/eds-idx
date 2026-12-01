@@ -71,3 +71,15 @@ export async function getPincodes(state, city, options) {
 export async function getDealers({ state = '', city = '', pincode = '' } = {}, options = {}) {
   return toDealers((await callDealerApi('', { state, city, pincode }, options)).dealers);
 }
+
+let dealerPages;
+/** Dealer sub-pages by their page property Dealer Code, from the site's page index. */
+export function getDealerPages() {
+  dealerPages = dealerPages || fetch('/query-index.json?limit=5000')
+    .then((resp) => (resp.ok ? resp.json() : { data: [] }))
+    .then(({ data }) => new Map((Array.isArray(data) ? data : [])
+      .filter(({ dealercode, path }) => clean(dealercode) && path)
+      .map(({ dealercode, path }) => [keyOf(dealercode), path])))
+    .catch(() => new Map());
+  return dealerPages;
+}

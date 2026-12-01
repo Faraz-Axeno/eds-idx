@@ -4,40 +4,33 @@ const EDGE_START = 0;
 const EDGE_END = 0.92;
 const EDGE_FROM = 1.06;
 const EDGE_TO = -0.24;
-const PHOTO_SETTLE = 0.05; // of the viewport height
-const RISE_PX = 16;
 const HERO_ZOOM = 0.025;
 // longest a move can take before the cut gives up (the snap tween is 1.2s)
 const MAX_MS = 3000;
 // px each section paints past its edges while held, so a subpixel gap (Firefox) shows no line
 const SEAM_PX = 4;
 
-// full-bleed media: settled rather than risen
+// full-bleed media
 const PHOTO = [
   '.hero > .bg',
   '.tabs.locations > .tabs-panel:not([hidden]) .loc-bg',
   '.block > .backdrop',
 ].join(', ');
-// full-bleed media layers a tuned cut sinks (upper) or settles (lower, with --wave-settle)
+// full-bleed media layers a tuned cut sinks (the upper section)
 const MEDIA = [
   PHOTO,
   '.hero > .bg',
   '.split-media',
   '.stats-production-bg',
 ].join(', ');
-// block parts that are media layers or overlays, never risen as content
+// block parts that are media layers or overlays, never faded as content
 const NOT_CONTENT = '.bg, .backdrop, .tabs-panel, .ts-cursor, .slide-controls, .events-status';
 const SINK_ZOOM = 0.03;
 // the outgoing copy is gone in the first part of the move
 const FADE_OUT_END = 0.3;
-// a tuned photo settles in this window of the move
-const SETTLE_START = 0.1;
-const SETTLE_END = 0.6;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const span = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
-const powerOut = (t) => 1 - (1 - t) ** 2;
-const power3Out = (t) => 1 - (1 - t) ** 3;
 const powerIn = (t) => t * t;
 const sineInOut = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
@@ -140,10 +133,10 @@ function clearMask(el) {
 }
 
 /**
- * The incoming section's content in reading order: default content and each
- * block's parts. Anything already using `translate` for its own animation is left alone.
+ * A section's content in reading order: default content and each block's parts. Anything
+ * already using `translate` for its own animation is left alone.
  * @param {Element} section
- * @returns {{el: HTMLElement, fade: boolean}[]}
+ * @returns {HTMLElement[]}
  */
 function contentOf(section) {
   const items = [];
@@ -158,11 +151,7 @@ function contentOf(section) {
   return items.filter((el) => {
     const cs = getComputedStyle(el);
     return (cs.translate === 'none' || cs.translate === '0px') && el.getBoundingClientRect().height > 0;
-  }).map((el) => ({
-    el,
-    // only what is fully shown fades; anything kept hidden (e.g. the roller's price bar) just rises
-    fade: getComputedStyle(el).opacity === '1',
-  }));
+  });
 }
 
 // Firefox's scroll anchoring follows translated boxes: when a cut is cleared, an anchor it picked
@@ -208,15 +197,9 @@ function fillOf(el) {
  * @returns {{render: function(number): void, clear: function(): void}}
  */
 function createCut(upper, lower, upperRest) {
-  const settle = tuning(lower, '--wave-settle');
-  const rise = tuning(lower, '--wave-rise') ?? RISE_PX;
   const sinkBy = tuning(upper, '--wave-sink');
   const zoom = sinkBy === null ? 0 : (tuning(upper, '--wave-sink-zoom') ?? SINK_ZOOM);
   const fadeBy = tuning(upper, '--wave-fade-out');
-  const photo = lower.querySelector(settle === null ? PHOTO : MEDIA);
-  // the photo settles, it isn't risen and faded as content too (nor, when tuned, what holds it)
-  const items = contentOf(lower)
-    .filter(({ el }) => el !== photo && (settle === null || !photo || !el.contains(photo)));
   // the covered section's full-bleed media sinks, or its content when it has none
   let sinking = [];
   if (sinkBy !== null) {
@@ -225,7 +208,6 @@ function createCut(upper, lower, upperRest) {
   }
   // its copy (not what holds the media) fades out
   const leaving = fadeBy === null ? [] : contentOf(upper)
-    .map(({ el }) => el)
     .filter((el) => !sinking.some((media) => el === media || el.contains(media)));
   // the first section's hero drifts in a touch as it is covered (unless it sinks instead)
   const firstBg = upper.matches(':first-child') ? upper.querySelector('.hero > .bg') : null;
@@ -260,8 +242,7 @@ function createCut(upper, lower, upperRest) {
   });
   // Own layers up front, and no CSS transitions while the cut drives these parts, or each
   // frame's value would be eased in and they would trail the page
-  const layered = [upper, lower, photo, heroBg, ...items.map((item) => item.el), ...sinking,
-    ...leaving].filter(Boolean);
+  const layered = [upper, lower, heroBg, ...sinking, ...leaving].filter(Boolean);
   layered.forEach((el) => {
     el.style.willChange = 'translate, opacity';
     el.style.transition = 'none';
@@ -278,18 +259,6 @@ function createCut(upper, lower, upperRest) {
     lower.style.translate = `0 ${(-(distance - s)).toFixed(2)}px`;
     const edge = h * (EDGE_FROM + (EDGE_TO - EDGE_FROM) * e);
     moveMask(lower, edge, (2.4 / (2 * Math.PI)) * e, width, h);
-    if (photo) {
-      const left = settle === null
-        ? (1 - e) * PHOTO_SETTLE
-        : (1 - power3Out(span(v, SETTLE_START, SETTLE_END))) * settle;
-      photo.style.translate = `0 ${(left * h).toFixed(2)}px`;
-    }
-    items.forEach(({ el, fade }, i) => {
-      // copy and controls come in late, one after another
-      const r = powerOut(span(v, 0.5 + i * 0.06, 0.9 + i * 0.03));
-      el.style.translate = `0 ${((1 - r) * rise).toFixed(2)}px`;
-      if (fade) el.style.opacity = r < 1 ? r.toFixed(3) : '';
-    });
     if (heroBg) heroBg.style.scale = (1 + HERO_ZOOM * e).toFixed(4);
     if (sinking.length) {
       // sinks with the edge, so it's furthest down just as it is covered
@@ -320,11 +289,6 @@ function createCut(upper, lower, upperRest) {
     positioned.forEach((el) => { el.style.position = ''; });
     seams.forEach(([el, shadow]) => { el.style.boxShadow = shadow; });
     clearMask(lower);
-    if (photo) photo.style.translate = '';
-    items.forEach(({ el }) => {
-      el.style.translate = '';
-      el.style.opacity = '';
-    });
     if (heroBg) heroBg.style.scale = '';
     restore.forEach((props, el) => Object.assign(el.style, props));
     layered.forEach((el) => {
@@ -359,7 +323,7 @@ export default function initWaveCut(main) {
     running = null;
   };
 
-  document.addEventListener('snap:start', ({ detail: { from, to } }) => {
+  document.addEventListener('snap:start', ({ detail: { from, to, view } }) => {
     stop();
     const a = sections.indexOf(from);
     const b = sections.indexOf(to);
@@ -369,9 +333,10 @@ export default function initWaveCut(main) {
     if (!lower.classList.contains(STYLE)) return;
     if ([upper, lower].some((s) => s.classList.contains('no-snap'))) return;
 
-    // a scroll-runway section (e.g. the Cards Roller) is left from the end of its runway
+    // a scroll-runway section (e.g. the Cards Roller) is left from the end of its runway, as the
+    // snap measures it: innerHeight grows when a phone's toolbars hide, and the section jumped
     const upperRest = upper.classList.contains('scroll-runway')
-      ? upper.offsetTop + upper.offsetHeight - window.innerHeight
+      ? upper.offsetTop + upper.offsetHeight - view
       : upper.offsetTop;
     const top = upperRest;
     const distance = lower.offsetTop - top;

@@ -763,11 +763,6 @@ footer .footer {
       margin: 0 0 4px;
     }
 
-    .mark {
-      width: 166px;
-      height: 13px;
-    }
-
     .meta {
       flex: none;
       order: 2;
@@ -1062,11 +1057,6 @@ footer .footer {
 
       .brand {
         margin: 0 0 calc(4 * var(--f-u));
-      }
-
-      .mark {
-        width: calc(166 * var(--f-u));
-        height: calc(13 * var(--f-u));
       }
 
       .copyright {

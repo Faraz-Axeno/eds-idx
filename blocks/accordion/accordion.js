@@ -1,4 +1,7 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
+import {
+  linkCta, token, tagComponent, trackInteraction,
+} from '../../scripts/utils/datalayer.js';
 
 /*
  * Accordion: one Accordion Item per row, [title] [content]. Each item is a <details>, numbered
@@ -81,6 +84,12 @@ function buildItem(row, i) {
   const answer = body || document.createElement('div');
   answer.className = 'accordion-item-body';
 
+  const asked = question.textContent.trim();
+  summary.dataset.cta = `accordion:${token(asked) || `question-${i + 1}`}:view`;
+  summary.dataset.ctaPosition = String(i + 1);
+  summary.dataset.ctaText = asked;
+  summary.dataset.ui = 'faq';
+
   const details = document.createElement('details');
   details.className = 'accordion-item';
   moveInstrumentation(row, details);
@@ -88,7 +97,12 @@ function buildItem(row, i) {
 
   // closed with a click, the question takes the closed colour at once, though the pointer is
   // still on it (accordion.css darkens hovered questions); hover works again once it leaves
-  summary.addEventListener('click', () => {
+  summary.addEventListener('click', (e) => {
+    const opening = !details.open || details.classList.contains('is-closing');
+    const all = [...(details.parentElement?.querySelectorAll(':scope > details') || [details])];
+    trackInteraction(summary, opening ? 'faq-open' : 'faq-close', {
+      value: asked || `question-${i + 1}`, index: all.indexOf(details) + 1, total: all.length,
+    }, e);
     summary.classList.toggle('is-hover-off', details.open && !details.classList.contains('is-closing'));
   });
   summary.addEventListener('pointerleave', () => summary.classList.remove('is-hover-off'));
@@ -107,6 +121,8 @@ function wireCtaGlitch(block) {
     ?.querySelector(':scope > .default-content-wrapper > p > a:only-child');
   if (!link || link.classList.contains('accordion-cta-glitch')) return;
   link.classList.add('accordion-cta-glitch');
+  if (!link.dataset.cta) link.dataset.cta = linkCta(link, 'accordion');
+  tagComponent(link, 'accordion');
   link.setAttribute('aria-label', link.textContent.trim());
   // every text in the link (also inside a span or strong it may hold) split into letters
   const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
@@ -342,13 +358,16 @@ function wireFaqRunway(section) {
   }, true);
 
   const QUIET_MS = 200;
+  const NOTCH_GAP_MS = 100;
+  const NOTCH_MIN = 50;
+  // swiping again and again leaves no pause on a trackpad: the hold ends by itself
+  const HOLD_MAX_MS = 800;
+  let arrivedAt = 0;
   let lastWheelAt = -Infinity;
   let arriving = false;
   let holdWheel = false;
   let touching = false;
   let holdTouch = false;
-  // deliberate scrolling (a wheel notch, a steady or rising trackpad scroll) as against a
-  // momentum tail, which only slows
   const EDGE_HOLD_MS = 400;
   let snapping = false;
   let lastMag = 0;
@@ -361,12 +380,15 @@ function wireFaqRunway(section) {
   };
   window.addEventListener('wheel', (e) => {
     const now = e.timeStamp || performance.now();
-    const quiet = now - lastWheelAt > QUIET_MS;
+    const gap = now - lastWheelAt;
+    // a pause, or a separate mouse wheel notch (momentum events come much closer together)
+    const fresh = gap > QUIET_MS || (gap > NOTCH_GAP_MS && Math.abs(e.deltaY) >= NOTCH_MIN)
+      || now - arrivedAt > HOLD_MAX_MS;
     lastWheelAt = now;
     const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     const mag = Math.abs(delta);
-    steady = !quiet && mag >= lastMag ? steady + 1 : 0;
-    const deliberate = quiet || (mag >= 50 && mag >= lastMag) || (steady >= 4 && mag >= 6)
+    steady = !fresh && mag >= lastMag ? steady + 1 : 0;
+    const deliberate = fresh || (mag >= 50 && mag >= lastMag) || (steady >= 4 && mag >= 6)
       || mag > lastMag * 1.5 + 2;
     lastMag = mag;
     if (arriving) return;
@@ -383,7 +405,7 @@ function wireFaqRunway(section) {
     const y = window.scrollY;
     const way = Math.sign(delta);
     const atEdge = (way > 0 && Math.abs(y - end) <= 1) || (way < 0 && Math.abs(y - top) <= 1);
-    if (!atEdge || !deliberate || snapping || quiet) {
+    if (!atEdge || !deliberate || snapping || fresh) {
       edgeSince = 0;
       return;
     }
@@ -412,6 +434,7 @@ function wireFaqRunway(section) {
   document.addEventListener('snap:end', () => {
     snapping = false;
     arriving = false;
+    arrivedAt = performance.now();
   });
 
   // while items close the section keeps its height, then the page glides to the new end once

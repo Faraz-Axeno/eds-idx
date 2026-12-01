@@ -180,6 +180,9 @@
       "events",
       "embed",
       "video",
+      "dealer-locator",
+      "reserve-flow",
+      "reserve-status",
       "interactive-showcase",
       "tabs",
       "accordion",
@@ -199,38 +202,10 @@
     ]
   },
   {
-    "id": "blog-carousel",
-    "components": [
-      "blog-carousel-item"
-    ]
-  },
-  {
     "id": "cards",
     "components": [
       "card"
     ]
-  },
-  {
-    "id": "career-hero",
-    "components": [
-      "career-hero-stat"
-    ]
-  },
-  {
-    "id": "career-route",
-    "components": [
-      "career-route-step"
-    ]
-  },
-  {
-    "id": "collage",
-    "components": [
-      "collage-item"
-    ]
-  },
-  {
-    "id": "collage-full",
-    "components": []
   },
   {
     "id": "columns",
@@ -410,16 +385,6 @@
     }
   },
   {
-    "id": "hotspot-showcase",
-    "components": [
-      "hotspot-showcase-item"
-    ]
-  },
-  {
-    "id": "hotspot-showcase-full",
-    "components": []
-  },
-  {
     "id": "interactive-showcase",
     "components": [
       "interactive-showcase-item"
@@ -430,70 +395,10 @@
     "components": []
   },
   {
-    "id": "jsw-cards",
+    "id": "reserve-flow",
     "components": [
-      "jsw-card"
-    ]
-  },
-  {
-    "id": "jsw-collage",
-    "components": [
-      "jsw-collage-item"
-    ]
-  },
-  {
-    "id": "jsw-footer",
-    "components": [
-      "jsw-footer-column",
-      "jsw-footer-icon"
-    ]
-  },
-  {
-    "id": "jsw-nav",
-    "components": []
-  },
-  {
-    "id": "jsw-sustainability",
-    "components": [
-      "jsw-sustainability-item"
-    ]
-  },
-  {
-    "id": "mg-cards",
-    "components": [
-      "mg-cards-item"
-    ]
-  },
-  {
-    "id": "mg-masonry-grid",
-    "components": [
-      "mg-masonry-grid-item"
-    ]
-  },
-  {
-    "id": "mg-timeline",
-    "components": [
-      "mg-timeline-item"
-    ]
-  },
-  {
-    "id": "mg-vehicles",
-    "components": [
-      "mg-vehicles-item"
-    ]
-  },
-  {
-    "id": "open-roles",
-    "components": [
-      "open-roles-job",
-      "open-roles-filter",
-      "open-roles-image"
-    ]
-  },
-  {
-    "id": "parallax-collage",
-    "components": [
-      "parallax-collage-item"
+      "reserve-flow-content",
+      "reserve-flow-option"
     ]
   },
   {

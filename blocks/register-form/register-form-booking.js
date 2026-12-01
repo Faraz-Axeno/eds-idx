@@ -187,6 +187,20 @@ export default function decorateBooking(block, {
   form, fields, ph, createEl, setScreen, requestSent, map, wayfind, setLeadExtras,
 }) {
   const sent = readRequestSent(requestSent);
+  // the heading on two lines: the authored text, then the dealer's name (in grey)
+  const heading = block.querySelector('.heading');
+  const dealerName = (map?.name || '').trim();
+  const at = dealerName && heading && !inEditor()
+    ? heading.textContent.toLowerCase().lastIndexOf(dealerName.toLowerCase()) : -1;
+  if (at > 0) {
+    const text = heading.textContent;
+    heading.replaceChildren(
+      text.slice(0, at).trim(),
+      createEl('span', { class: 'heading-dealer' }, text.slice(at, at + dealerName.length)),
+      text.slice(at + dealerName.length),
+    );
+    heading.classList.add('has-dealer');
+  }
   // the dealer's exact point, for other links to the showroom (the footer's Open in maps)
   const point = mapPoint(map?.coordinates);
   if (point) block.dataset.mapPoint = point;
@@ -194,9 +208,13 @@ export default function decorateBooking(block, {
   block.classList.add('wayfind');
   buildWayfind(block, map, wayfind, createEl, ph);
   // the Find Us card rebuilt from the Dealer API (by the page's Dealer Code), once it answers
+  let apiDealer = null;
   if (!inEditor()) {
     getPageDealer().then((dealer) => {
       if (!dealer) return;
+      apiDealer = dealer;
+      block.dataset.leadDealer = dealer.name || '';
+      block.dataset.leadCity = dealer.city || '';
       // the API dealer's own point only; never the authored one with the API's address
       if (dealer.point) block.dataset.mapPoint = dealer.point;
       else delete block.dataset.mapPoint;
@@ -234,14 +252,22 @@ export default function decorateBooking(block, {
   }
   // the notice goes with the details the visitor gives, above the button
   if (notice) fieldsActions.before(notice);
+  // the details in their own box: on desktop they scroll there, with Continue below it
+  const scrollBox = createEl('div', { class: 'booking-scroll' });
+  const children = [...fieldsScreen.children];
+  const details = children.slice(0, children.indexOf(fieldsActions));
+  fieldsActions.before(scrollBox);
+  scrollBox.append(...details);
+  // desktop: a scroll over the details stays there, at their ends too, rather than moving
+  // the page to the next section (scripts/section-snap)
+  scrollBox.dataset.snapContain = '';
 
-  // phones: the Find Us card sits under the details, above Continue, as the mobile design
-  // orders them; desktop keeps it beside the form (first in the block, where register-form.js
-  // put it)
+  // phones: the Find Us card goes under Continue (the details, Continue, then the card);
+  // desktop keeps it beside the form (first in the block, where register-form.js put it)
   const media = block.querySelector(':scope > .media');
   const onPhone = window.matchMedia('(width < 900px)');
   const placeMap = () => {
-    if (onPhone.matches) fieldsActions.before(media);
+    if (onPhone.matches) fieldsActions.after(media);
     else if (media.parentElement !== block) block.prepend(media);
   };
   if (media) {
@@ -305,6 +331,14 @@ export default function decorateBooking(block, {
     );
   }
 
+  // the API dealer in place of the authored one: its name for the authored Dealer Name, its
+  // name and address in the Dealer row
+  const authoredName = (map?.name || '').trim();
+  const swapName = (text) => (apiDealer?.name && authoredName
+    ? text.split(authoredName).join(apiDealer.name) : text);
+  const dealerValue = (term, value) => (apiDealer?.name && /dealer/i.test(term)
+    ? [apiDealer.name, apiDealer.full].filter(Boolean).join(', ') : swapName(value));
+
   const fillSent = () => {
     const email = fields.email?.value.trim() || '';
     const digits = fields.mobile?.value.replace(/\D/g, '') || '';
@@ -314,7 +348,14 @@ export default function decorateBooking(block, {
       ? `${ph('registerFormBookingSentCopy', 'A copy is on its way to')} ${email}.`
       : `${ph('registerFormBookingSentCall', 'We will call you on')} ${phone}.`;
     sentSub.textContent = where;
-    const rows = [...sent.rows, [ph('registerFormBookingContactTerm', 'Contact'), [name, phone].filter(Boolean).join(', ')]];
+    const title = successScreen?.querySelector('.booking-modal-title');
+    if (title && sent.title) title.textContent = swapName(sent.title);
+    const status = successScreen?.querySelector('.booking-sent-status');
+    if (status && sent.status) status.textContent = swapName(sent.status);
+    const rows = [
+      ...sent.rows.map(([term, value]) => [term, dealerValue(term, value)]),
+      [ph('registerFormBookingContactTerm', 'Contact'), [name, phone].filter(Boolean).join(', ')],
+    ];
     sentRows.replaceChildren(...rows.filter(([, value]) => value)
       .flatMap(([term, value]) => [createEl('dt', {}, term), createEl('dd', {}, value)]));
   };

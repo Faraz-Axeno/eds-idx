@@ -543,6 +543,46 @@ main .section.light-mode button.button.secondary:focus-visible {
   }
 }
 
+/* tablets: OneTrust stacks its buttons in a narrow middle column; the text takes the width
+   instead, the buttons one row under it on the right, the close button in the top corner */
+@media (768px <= width < 1280px) {
+  #onetrust-banner-sdk #onetrust-group-container {
+    width: 100% !important;
+  }
+
+  #onetrust-banner-sdk #onetrust-policy {
+    margin-right: 56px !important;
+  }
+
+  #onetrust-banner-sdk #onetrust-button-group-parent {
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 32px 24px !important;
+    transform: none !important;
+  }
+
+  #onetrust-banner-sdk #onetrust-button-group {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  #onetrust-banner-sdk #onetrust-button-group button {
+    width: auto !important;
+    min-width: 200px;
+    margin: 0 !important;
+  }
+
+  #onetrust-banner-sdk #onetrust-close-btn-container {
+    top: 12px !important;
+    transform: none !important;
+  }
+}
+
 /* CTA glitch hover (scripts/utils/glitch.js) */
 .glitch .glitch-char.is-dim {
   opacity: 0.22;
@@ -640,6 +680,13 @@ main > .section {
   overflow: hidden;
 }
 
+/* Combat on touch screens: whole pixels, to avoid hairlines between sections */
+@media (pointer: coarse) {
+  :where(body.snap-combat) main > .section {
+    height: round(up, 100svh, 1px);
+  }
+}
+
 main > .section > div {
   max-width: 1200px;
   width: 100%;
@@ -679,6 +726,13 @@ html.snap-active main > .section.has-text-scroll > .default-content-wrapper {
   padding-bottom: clamp(20px, 5vw, 48px);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* in or beside a No Snap section (section-snap.js): an inner scroll at its end carries on into
+   the page, whatever the block set */
+html.snap-active main > .section.chains-scroll * {
+  /* stylelint-disable-next-line declaration-no-important */
+  overscroll-behavior-y: auto !important;
 }
 
 /* section styles: Light Mode and Spotlight are kept but not offered in models/_section.json */
@@ -820,13 +874,13 @@ body:has([data-aue-resource]) footer .footer {
       background-color: var(--bar-tint-bottom, var(--color-black));
     }
 
-    /* a No Snap section is on screen (section-snap.js) */
-    &.is-off {
+    /* a No Snap section, the Reserve band or the footer is on screen (section-snap.js) */
+    &.is-off,
+    &.is-end {
       display: none;
     }
   }
 
-  /* 1px edge strips Safari tints its bars from (initBarTint); hidden while the menu is open */
   .bar-tint {
     position: fixed;
     right: 0;
@@ -836,14 +890,14 @@ body:has([data-aue-resource]) footer .footer {
     pointer-events: none;
     transition: background-color 0.15s ease;
 
+    /* Combat: no fade, it showed as a line */
+    :where(body.snap-combat) & {
+      transition: none;
+    }
+
     &.is-top {
       top: 0;
       background-color: var(--bar-tint-top, transparent);
-    }
-
-    &.is-bottom {
-      bottom: 0;
-      background-color: var(--bar-tint-bottom, transparent);
     }
 
     html:is(.is-nav-open, .is-modal-open) & {
@@ -862,4 +916,8 @@ body:has([data-aue-resource]) footer .footer {
     background-color: var(--bar-tint-bottom, var(--section-bg));
     pointer-events: none;
   }
+}
+
+.is-quiet-focus:focus-visible {
+  outline: none;
 }

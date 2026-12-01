@@ -72,18 +72,29 @@
         ]
       },
       {
-        "component": "aem-content",
+        "component": "select",
         "valueType": "string",
-        "name": "footer",
-        "label": "Footer",
-        "description": "Optional. The footer page this page shows, e.g. /gurgaon/meridian-motors/footer for a dealer. Empty: the site's /footer."
+        "name": "snap-fixes",
+        "label": "Snap Fixes",
+        "description": "Scrolling only, no styling. Combat: no lines between sections on phones.",
+        "value": "",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Combat",
+            "value": "combat"
+          }
+        ]
       },
       {
         "component": "select",
         "valueType": "string",
         "name": "footer-style",
         "label": "Footer Style",
-        "description": "Default: the site footer's look. Dealer: the dealer site's footer (Explore / Book / Reach us columns, Connect icons, the legal lines and Privacy policy on a dark band). Left unset, a footer with link columns but no logo shows as Dealer.",
+        "description": "Default: the site footer. Dealer: the dealer footer (link columns, Connect icons, legal band). Unset, a footer with columns but no logo shows as Dealer.",
         "value": "",
         "options": [
           {
@@ -93,8 +104,26 @@
           {
             "name": "Dealer",
             "value": "dealer"
+          },
+          {
+            "name": "Glass",
+            "value": "glass"
           }
         ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "dealercode",
+        "label": "Dealer Code",
+        "description": "Dealer pages only. The dealer's code, sent with every quote request from this page's Get in touch form (as dealerCodeSalesUnit), e.g. DLR00187."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "model",
+        "label": "Model",
+        "description": "PDP Page - The model name of the vehicle"
       }
     ]
   },
@@ -221,7 +250,7 @@
         "component": "multiselect",
         "name": "style",
         "label": "Style",
-        "description": "No Snap - If enabled, removes section from the scroll-snap animation.\nHide Scroll Indicator - hides the Scroll cue in this section's hero.\nArticle Hero - add an Image, Breadcrumb, Title and Article Info.\nArticle Body - the article content.\nPrimary V2 Buttons - every primary button in this section uses the Primary V2 look.\nCollage - Add a Title, a Text and exactly 8 Images.\nImage Gradient - darkens the bottom of every image and video in this section.\nWave In - when the page scrolls to this section, it rises over the previous one behind a soft wave edge.\nSide Panel (popups) - on a page under /modals/: the popup opens as a full-height panel from the right instead of a centred card.\nProduct Page - a light (off-white) background with dark text; in it, Cards Carousel, Vertical Tabs, Accordion and Spec Table Showcase take their product page layout.\nStatement - a short line shown very large across the screen, its words rising into place, e.g. between two sections: add only a Title (a few words) to the section.\nHide Header - scrolling down to this section slides the site header away; scrolling up brings it back.\nShow Floater - shows the Floater on this section.",
+        "description": "1.No Snap - Disables scroll-snap. 2.Hide Scroll Indicator - Hides hero scroll cue. 3.Article Hero - Add Image, Breadcrumb, Title, and Article Info. 4.Article Body - Styles article content. 5.Primary V2 Buttons - Uses Primary V2 style for section primary buttons. 6.Collage - Add Title, Text, and 8 Images. 7.Image Gradient - Darkens the bottom of section images and videos. 8.Wave In - Rises over previous section with a wave edge on scroll. 9.Side Panel (popups) - Opens /modals/ popups as a full-height right panel. 10.Product Page - Light background, dark text, and product layouts for Carousel, Vertical Tabs, Accordion, and Spec Table. 11.Statement - Large animated text; add only a short Title. 12.Hide Header - Hides header on scroll down; shows on scroll up. 13.Show Floater - Displays the Floater. 14.Reserve Band - Compact black band: add Title, labeled brochure links, utility link, and 2 buttons.",
         "options": [
           {
             "name": "No Snap",
@@ -282,6 +311,10 @@
           {
             "name": "Show Floater",
             "value": "show-floater"
+          },
+          {
+            "name": "Reserve Band",
+            "value": "reserve-band"
           }
         ]
       },
@@ -528,126 +561,6 @@
     ]
   },
   {
-    "id": "blog-carousel",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "background",
-        "label": "Background image (shown blurred)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "backgroundAlt",
-        "label": "Background alt",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "heading",
-        "label": "Card heading (e.g. OUR BLOGS)",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "blog-carousel-item",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Background image (optional)",
-        "multi": false,
-        "description": "Shown behind the card while this post is open. Leave empty to use the block background."
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Background image alt",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "category",
-        "label": "Category",
-        "description": "The small line above the title, e.g. LEARN MORE / NEV & PHEV.",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "title",
-        "label": "Title",
-        "description": "The post's heading.",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "body_summary",
-        "label": "Summary",
-        "value": ""
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "body_link",
-        "label": "Link",
-        "description": "Where the READ MORE button goes."
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "body_linkText",
-        "label": "Link text",
-        "value": "READ MORE"
-      }
-    ]
-  },
-  {
-    "id": "blog-list",
-    "fields": []
-  },
-  {
-    "id": "brand-footer",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "brand",
-        "label": "Left: brand name, copyright, location and legal link",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "cta",
-        "label": "Centre: call-to-action link",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "connect",
-        "label": "Right column 1: heading + list of links (CONNECT)",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "explore",
-        "label": "Right column 2: heading + list of links (EXPLORE)",
-        "value": ""
-      }
-    ]
-  },
-  {
     "id": "breadcrumb",
     "fields": [
       {
@@ -667,7 +580,7 @@
         "component": "select",
         "name": "classes",
         "label": "Style",
-        "description": "Default - a grid of cards.\nCarousel - auto-rotates; recommended: 6 to 12 cards.\nTimeline - 6 to 10 cards.\nPillars - up to 6 cards, JPG or PNG images only.\nRoller - 3 to 6 cards, one per scroll step.\nRail - a horizontally scrolling row of fixed-width cards, any number.\nFeatures (and Features Classic, the earlier version of its look) - cards that open their details in a pop-up, with a Next button to the next card.\n  Image cards (Technology, Safety), any number, in a sideways-scrolling row: the picture fills the card; its title shows on one line, its short line on two; the rest shows in the pop-up (title 2 lines, text 6 lines on phones, 8 on desktop).\n  Stat tiles (Performance), 1 or more: 1 to 4 tiles fill the row; with 5 or more, 4 show at a time (pages of 4, 2 x 2, on phones) and arrows move to the rest. Value in bold, up to 16 characters (e.g. 590 Nm); label up to 2 lines; in the pop-up, title up to 3 lines and description up to 250 characters. The section's figure: up to 4 digits and a 4-letter unit (e.g. 359 PS).\n  Longer texts end in … on the page (Universal Editor shows them whole). Card text order: see the card's Text field.",
+        "description": "Carousel: 6–12 cards. Timeline: 6–10. Pillars: up to 6, JPG/PNG only. Roller: 3–6. Rail and Features: any number; Features opens each card in a pop-up.",
         "options": [
           {
             "name": "Default",
@@ -728,236 +641,8 @@
         "name": "text",
         "value": "",
         "label": "Text",
-        "description": "Pillars: 1. Label 2. Heading 3. Description, opening words in bold. Timeline: 1. Title as a heading, 2. Description 3. Location in italics. Roller: 1. Title as a heading 2. Description. Carousel in a Light section: 1. Label 2. Title as a heading 3. Description 4. Link. Features: 1. Title as a heading (image card, one line), or in bold for a stat tile (up to 16 characters, e.g. 590 Nm) 2. Short line (two lines) 3. and on: the detail, shown with the image when the card is opened; a heading first is the detail title (up to 3 lines on a stat tile), and a stat tile shows up to 250 characters of the rest. Longer texts end in … on the page.",
+        "description": "Pillars: label, heading, text. Timeline: heading, text, italic location. Roller: heading, text. Features: title, short line, then the pop-up detail.",
         "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "career-hero",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "backgroundImage",
-        "label": "Background image",
-        "description": "The photo behind the whole section: JPG, JPEG or PNG.",
-        "multi": false,
-        "required": true
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "backgroundImageAlt",
-        "label": "Background image alt text",
-        "description": "Describes the photo for screen readers; at most 125 characters.",
-        "value": "",
-        "validation": {
-          "maxLength": 125
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "heading",
-        "label": "Heading",
-        "description": "Two lines at most; text over 25 characters is cut short with “…”.",
-        "value": "THE WORLD NEEDS PIONEERS",
-        "required": true,
-        "validation": {
-          "maxLength": 25
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "scrollLabel",
-        "label": "Scroll label",
-        "description": "Beside the mouse icon; text over 12 characters is cut short with “…”.",
-        "value": "SCROLL",
-        "validation": {
-          "maxLength": 12
-        }
-      }
-    ]
-  },
-  {
-    "id": "career-hero-stat",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "subtitle",
-        "label": "Subtitle",
-        "description": "Top line (first 3 cards shown); over 32 characters is cut with “…”.",
-        "value": "",
-        "required": true,
-        "validation": {
-          "maxLength": 32
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "statValue",
-        "label": "Stat value",
-        "description": "The big figure, e.g. 1,000+; over 8 characters is cut short with “…”.",
-        "value": "",
-        "required": true,
-        "validation": {
-          "maxLength": 8
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "description",
-        "label": "Description",
-        "description": "Two lines at most; text over 80 characters is cut short with “…”.",
-        "value": "",
-        "required": true,
-        "validation": {
-          "maxLength": 80
-        }
-      }
-    ]
-  },
-  {
-    "id": "career-route",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "backgroundImage",
-        "label": "Background image",
-        "description": "The office photo (JPG, JPEG or PNG); only the first 4 Route steps are shown.",
-        "multi": false,
-        "required": true
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "backgroundImageAlt",
-        "label": "Background image alt text",
-        "description": "Describes the photo for screen readers; at most 125 characters.",
-        "value": "",
-        "validation": {
-          "maxLength": 125
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "heading",
-        "label": "Heading",
-        "description": "Two lines at most; text over 38 characters is cut short with “…”.",
-        "value": "THE ROAD IS NEW. HERE’S THE ROUTE IN.",
-        "required": true,
-        "validation": {
-          "maxLength": 38
-        }
-      }
-    ]
-  },
-  {
-    "id": "career-route-step",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "stepNumber",
-        "label": "Step number",
-        "description": "The number, e.g. 01 (at most 3 characters); only 4 steps are shown.",
-        "value": "",
-        "required": true,
-        "validation": {
-          "maxLength": 3
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "stepHeading",
-        "label": "Step title",
-        "description": "Text over 30 characters is cut short with “…”.",
-        "value": "",
-        "required": true,
-        "validation": {
-          "maxLength": 30
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "stepDescription",
-        "label": "Step description",
-        "description": "Three lines at most; over 105 characters is cut short with “…”.",
-        "value": "",
-        "required": true,
-        "validation": {
-          "maxLength": 105
-        }
-      }
-    ]
-  },
-  {
-    "id": "collage",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "text",
-        "label": "Main heading and subtitle",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "collage-item",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Alt",
-        "value": ""
-      },
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "position",
-        "label": "Place in the design",
-        "value": "",
-        "description": "Each place holds one image; an image without a place is not shown.",
-        "options": [
-          {
-            "name": "Centre engine",
-            "value": "center-engine"
-          },
-          {
-            "name": "Top left",
-            "value": "top-left"
-          },
-          {
-            "name": "Top right",
-            "value": "top-right"
-          },
-          {
-            "name": "Bottom left",
-            "value": "bottom-left"
-          },
-          {
-            "name": "Bottom right",
-            "value": "bottom-right"
-          }
-        ]
       }
     ]
   },
@@ -1093,6 +778,58 @@
     ]
   },
   {
+    "id": "dealer-locator",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "finderRule",
+        "label": "Top Line (Optional)",
+        "description": "The small line above the finder, its two ends split by a |, e.g. 01 / Find your experience | JSW Motors India."
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "finderHeading",
+        "label": "Finder Heading",
+        "description": "A short line before the heading (the eyebrow, e.g. The JSW Motors network), the heading (e.g. Find your place.), then a paragraph beside it (e.g. Choose a state, city, and pincode to explore the JSW Motors network near you.)."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "finderHint",
+        "label": "Finder Note (Not Shown)",
+        "description": "No longer shown on the page; leave empty."
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "resultsHeading",
+        "label": "Results Heading",
+        "description": "A short line before the heading (the eyebrow, e.g. JSW Motors network), the heading (e.g. Closer to what's next.), then a paragraph: the words beside the dealer count (e.g. Reference listings)."
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "closingLine",
+        "label": "Closing Line (Optional)",
+        "description": "The small line under the results: a paragraph on the left (e.g. JSW Motors · Network preview) and a link on the right (e.g. Mobility, reimagined)."
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "pageSize",
+        "label": "Dealers per Page",
+        "description": "How many dealer cards each page of results shows (two per row on desktop).",
+        "value": 6,
+        "validation": {
+          "numberMin": 2,
+          "numberMax": 24
+        }
+      }
+    ]
+  },
+  {
     "id": "embed",
     "fields": [
       {
@@ -1211,45 +948,6 @@
         "valueType": "string",
         "name": "venue",
         "label": "Event Venue"
-      }
-    ]
-  },
-  {
-    "id": "expandable-blog-teaser",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "tab",
-        "label": "Teaser tab text (e.g. OUR BLOGS)",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "title",
-        "label": "Expanded title",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "description",
-        "label": "Expanded description",
-        "value": ""
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "link",
-        "label": "Button link"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "linkText",
-        "label": "Button text (e.g. READ MORE)",
-        "value": ""
       }
     ]
   },
@@ -1437,20 +1135,30 @@
         "component": "text",
         "valueType": "string",
         "name": "title",
-        "label": "Name"
+        "label": "Name",
+        "description": "Maximum character limit: 18 characters.",
+        "validation": {
+          "maxLength": 18,
+          "customErrorMsg": "Name must be 18 characters or fewer."
+        }
       },
       {
         "component": "text",
         "valueType": "string",
         "name": "text",
-        "label": "Text"
+        "label": "Text",
+        "description": "Maximum character limit: 18 characters.",
+        "validation": {
+          "maxLength": 18,
+          "customErrorMsg": "Text must be 18 characters or fewer."
+        }
       },
       {
         "component": "richtext",
         "valueType": "string",
         "name": "links",
         "label": "Links",
-        "description": "As anywhere on the site: bold = primary button, italic = secondary, plain = text link; with no button, the last link is the primary one. Brochure: its two links on one line, then a line with the label."
+        "description": "Bold = primary button, italic = secondary, plain = text link; with no button, the last link is primary. Brochure: two links, then a label line."
       },
       {
         "component": "select",
@@ -1600,7 +1308,7 @@
         "valueType": "string",
         "name": "thumbnail",
         "label": "Video Thumbnail (Desktop)",
-        "description": "Optional. Only used for a video: the image shown until it plays. Product: the image of the Watch the film card. Dealer: the image of the product card, bottom right.",
+        "description": "Optional. Image shown until the video plays. Product: the Watch the film card image. Dealer: the product card image.",
         "condition": {
           "and": [
             {
@@ -1672,7 +1380,7 @@
         "valueType": "string",
         "name": "text",
         "label": "Text",
-        "description": "Heading, text and buttons. Carousel: shown on every slide without its own Text (with Opening Animation, its first two paragraphs are the animation's lines). Tech Slides: shown below every slide; key and value paragraph pairs (e.g. Battery / 26.7 kWh) become stat tiles, then the button. Product, in this order: title (Heading 1), a link to the film's MP4 (its text is the card's eyebrow, e.g. Watch the film) and the card's text in the next paragraph, the price line (amount in bold), then the button. Dealer, in this order: the status line (e.g. Closed today · Opens Monday, 10am), the dealer's name (Heading 1), the address, the two buttons in one paragraph, then the product card's paragraphs: its title (e.g. [ New ] Combat), the price line and a line of text.",
+        "description": "Heading, text and buttons. Tech Slides: label/value pairs become stats. Product and Dealer: title as Heading 1, then their card, price and buttons in order.",
         "value": ""
       },
       {
@@ -1731,10 +1439,69 @@
         "value": ""
       },
       {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "videoControls",
+        "label": "Enable Video Control",
+        "description": "Shows mute and pause buttons when the background is a video.",
+        "condition": {
+          "and": [
+            {
+              "!==": [
+                {
+                  "var": "classes"
+                },
+                "carousel"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "classes"
+                },
+                "intro"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "classes"
+                },
+                "statement"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "classes"
+                },
+                "tech-slides"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "classes"
+                },
+                "product"
+              ]
+            },
+            {
+              "!==": [
+                {
+                  "var": "classes"
+                },
+                "dealer"
+              ]
+            }
+          ]
+        }
+      },
+      {
         "component": "select",
         "name": "classes",
         "label": "Style",
-        "description": "Hero layout. Carousel and Tech Slides take up to 3 slides. Product: a car launch hero with the logo and a big centred title, a Watch the film card and the price beside the button. Its Background Image is the whole scene (e.g. the car in its landscape); the Logo has its own field. Dealer: a dealer storefront hero with the status line, name, address and two buttons bottom left, and a product card (the Video Thumbnail and the paragraphs after the buttons) bottom right.",
+        "description": "Carousel and Tech Slides: up to 3 slides. Product: launch hero; the Background Image is the full scene. Dealer: storefront hero with a product card.",
         "value": "",
         "options": [
           {
@@ -1784,7 +1551,7 @@
         "valueType": "boolean",
         "name": "classes_opening",
         "label": "Opening Animation",
-        "description": "Carousel only. On load the first slide plays in a small card in the middle of the screen, then grows to fill it. The first two Text paragraphs appear either side of the card, and only there (screen readers still get them).",
+        "description": "Carousel only. The first slide opens as a small centred card, then fills the screen; the first two Text paragraphs sit either side of it.",
         "condition": {
           "===": [
             {
@@ -1799,7 +1566,7 @@
         "valueType": "boolean",
         "name": "classes_showroom",
         "label": "Showroom Layout",
-        "description": "Carousel only. The Text stays beside every slide: its first paragraphs are the eyebrow above the slide's heading, and each paragraph that starts with a bold label (e.g. **Address** Plot 14, Sector 54) becomes a row of the info card under the slide's text. Each slide's own Text gives its heading and description.",
+        "description": "Carousel only. Text's first paragraphs become the eyebrow; paragraphs starting with a bold label become info card rows.",
         "condition": {
           "===": [
             {
@@ -1828,7 +1595,7 @@
         "component": "select",
         "name": "classes_align",
         "label": "Heading Position",
-        "description": "Where the heading sits: left, centre or right. Only the heading moves; the text and buttons stay where the style puts them. Default keeps the style's own layout.",
+        "description": "Moves the heading only; text and buttons keep the style's layout. Default follows the style.",
         "value": "",
         "options": [
           {
@@ -1905,7 +1672,7 @@
         "valueType": "string",
         "name": "text",
         "label": "Text",
-        "description": "Optional. Heading, text and buttons for this slide. Uses the Hero's Text if empty. Tech Slides: label, heading, description, stats (e.g. Battery / 26.7 kWh) and a button.",
+        "description": "Optional. This slide's heading, text and buttons; uses the Hero's Text when empty. Tech Slides: label, heading, description, stats, button.",
         "value": ""
       },
       {
@@ -1937,152 +1704,6 @@
     ]
   },
   {
-    "id": "hotspot-showcase",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "heading",
-        "label": "Heading",
-        "value": "",
-        "description": "The block shows up to 3 Showcase Items: items added after the third are not shown on the page."
-      }
-    ]
-  },
-  {
-    "id": "hotspot-showcase-item",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "media_thumbnail",
-        "label": "Thumbnail",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_thumbnailAlt",
-        "label": "Thumbnail alt",
-        "value": ""
-      },
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "media_image",
-        "label": "Showcase image (chassis / engine)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_imageAlt",
-        "label": "Showcase image alt",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "title",
-        "label": "Title",
-        "description": "The powertrain's name, shown as the heading above its description (e.g. Plug-in Hybrid Electric Vehicle).",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "description",
-        "label": "Description",
-        "value": "",
-        "description": "Plain text, shown as the paragraph below the title."
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "hotspots",
-        "label": "Hotspots (+ points)",
-        "value": "",
-        "description": "Up to 4 bullets, one per + point, written as: x, y | TITLE | description. x and y are percentages of the showcase image from its bottom-left corner (0, 0), x to the right and y upwards; \"40\" and \"40%\" mean the same, and a missing value counts as 0. Bullets after the 4th are not shown."
-      }
-    ]
-  },
-  {
-    "id": "immersive-hero",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Background visual (shown blurred with an ambient glow)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Background visual alt",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "nav_brand",
-        "label": "Navigation: logo text",
-        "description": "Shown as the JSW MOTORS logo when it reads JSW MOTORS.",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "nav_links",
-        "label": "Navigation: links",
-        "description": "A bulleted list of links (e.g. NEV TECH, NEWSROOM).",
-        "value": ""
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "nav_cta",
-        "label": "Navigation: button link"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "nav_ctaText",
-        "label": "Navigation: button text",
-        "value": "REGISTER INTEREST"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "title",
-        "label": "Headline",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "body_description",
-        "label": "Description",
-        "value": ""
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "body_cta",
-        "label": "Button link",
-        "description": "The bottom-right button."
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "body_ctaText",
-        "label": "Button text",
-        "value": "DISCOVER NEW ENERGY"
-      }
-    ]
-  },
-  {
     "id": "interactive-showcase",
     "fields": [
       {
@@ -2102,7 +1723,7 @@
         "name": "classes",
         "label": "Style",
         "value": "",
-        "description": "Default: the white card, with the text and thumbnails beside the image. Cover: the image fills the screen, the items become colour swatches down the left (each item's Thumbnail is its swatch, e.g. a paint colour) and the title sits at the bottom. Two Cover showcases in sections one after the other (e.g. Exterior and Interior) get a switch at the top between them: give each a View name.",
+        "description": "Cover: full-screen image with items as colour swatches (Thumbnail = swatch). Cover sections in a row get a switch; give each a View name.",
         "options": [
           {
             "name": "Default",
@@ -2119,7 +1740,7 @@
         "valueType": "boolean",
         "name": "classes_view-tabs",
         "label": "Show the Views as Tabs",
-        "description": "Cover only. Set on the first view (e.g. Exterior). The Cover sections right after it become tabs on this screen, so scrolling goes on to the next section instead of to them.",
+        "description": "Cover only. Set on the first view; the Cover sections right after it become tabs on this screen.",
         "condition": {
           "===": [
             {
@@ -2238,7 +1859,7 @@
         "name": "description",
         "label": "Description",
         "value": "",
-        "description": "Up to 160 characters, so the description fits the card on every screen; longer text is shortened on the page. A paragraph, or a heading where the description is the item's caption (Combat page)."
+        "description": "Up to 160 characters; longer text is shortened. A paragraph, or a heading when the description is the item's caption."
       },
       {
         "component": "richtext",
@@ -2246,1188 +1867,7 @@
         "name": "hotspots",
         "label": "Hotspots (+ points)",
         "value": "",
-        "description": "Up to 8 bullets, one per + point, written as: x, y | TITLE | description (title up to 40 characters, description up to 200). x and y are percentages of the image from its bottom-left corner, and the + is centred on that point. You can drag the + points to any position in preview mode. A maximum of 8 hotspots is allowed. Cover style: link a point's TITLE to its photo in AEM Assets and the photo shows in its detail panel; the photos linked on one colour are used for the other colours too."
-      }
-    ]
-  },
-  {
-    "id": "jsw-cards",
-    "fields": [
-      {
-        "component": "select",
-        "name": "classes",
-        "label": "Style",
-        "description": "Carousel auto-rotates; recommended: 6 to 12 cards. Timeline: 6 to 10 cards. Pillars: up to 6 cards, JPG or PNG images only. Roller: 3 to 6 cards, one per scroll step.",
-        "options": [
-          {
-            "name": "Default",
-            "value": ""
-          },
-          {
-            "name": "Carousel",
-            "value": "carousel"
-          },
-          {
-            "name": "Timeline",
-            "value": "timeline"
-          },
-          {
-            "name": "Pillars",
-            "value": "pillars"
-          },
-          {
-            "name": "Roller",
-            "value": "roller"
-          }
-        ]
-      },
-      {
-        "component": "select",
-        "name": "classes_pillars",
-        "label": "Pillars layout",
-        "description": "Pillars only: vertical or horizontal image transition on scroll.",
-        "value": "pillar-vertical",
-        "options": [
-          {
-            "name": "Pillar Vertical",
-            "value": "pillar-vertical"
-          },
-          {
-            "name": "Pillar Horizontal",
-            "value": "pillar-horizontal"
-          }
-        ],
-        "condition": {
-          "===": [
-            {
-              "var": "classes"
-            },
-            "pillars"
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "id": "jsw-card",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "required": true,
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Image Alt Text",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "name": "text",
-        "value": "",
-        "label": "Text",
-        "description": "Pillars: 1. Label 2. Heading 3. Description, opening words in bold. Timeline: 1. Title as a heading, 2. Description 3. Location in italics. Roller: 1. Title as a heading 2. Description",
-        "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "jsw-collage",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "text",
-        "label": "Centre headline and paragraph",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "jsw-collage-item",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Alt",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "jsw-footer",
-    "fields": [
-      {
-        "component": "select",
-        "name": "media_footerVariant",
-        "label": "Footer layout",
-        "description": "A: photo/video background, columns right. B: Phase 3 gradient, button centred.",
-        "valueType": "string",
-        "value": "variant-phase-5",
-        "required": true,
-        "options": [
-          {
-            "name": "Variant A",
-            "value": "variant-phase-5"
-          },
-          {
-            "name": "Variant B",
-            "value": "variant-phase-3"
-          }
-        ]
-      },
-      {
-        "component": "select",
-        "name": "media_backgroundMode",
-        "label": "Background type",
-        "description": "Image, Video (muted loop over the image), or both. Variant A only.",
-        "valueType": "string",
-        "value": "image",
-        "required": true,
-        "options": [
-          {
-            "name": "Image",
-            "value": "image"
-          },
-          {
-            "name": "Video",
-            "value": "video"
-          },
-          {
-            "name": "Image and video",
-            "value": "both"
-          }
-        ]
-      },
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "media_backgroundImage",
-        "label": "Background image",
-        "description": "JPG, JPEG or PNG covering the footer. Variant A only; ignored in B.",
-        "multi": false,
-        "required": true
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_backgroundImageAlt",
-        "label": "Background image alt text",
-        "description": "Leave empty if decorative. Max 125 chars.",
-        "value": "",
-        "validation": {
-          "maxLength": 125
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "media_backgroundVideo",
-        "label": "Background video",
-        "description": "MP4 or MOV from Assets, or its full URL. Variant A only; ignored in B.",
-        "condition": {
-          "or": [
-            {
-              "===": [
-                {
-                  "var": "media_backgroundMode"
-                },
-                "video"
-              ]
-            },
-            {
-              "===": [
-                {
-                  "var": "media_backgroundMode"
-                },
-                "both"
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "brand_logo",
-        "label": "Logo",
-        "description": "The white JSW MOTORS wordmark. SVG only.",
-        "multi": false,
-        "required": true
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "brand_logoAlt",
-        "label": "Logo alt text",
-        "value": "JSW Motors",
-        "validation": {
-          "maxLength": 40
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "brand_copyright",
-        "label": "Copyright text",
-        "description": "Under the logo, e.g. © 2026 JSW Motors  Mumbai, India. Max 60 chars.",
-        "value": "© 2026 JSW Motors  Mumbai, India",
-        "required": true,
-        "validation": {
-          "maxLength": 60
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "brand_ctaButton",
-        "label": "CTA button link",
-        "description": "Where the white button leads: a page, or #section on one.",
-        "required": true,
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "brand_ctaButtonText",
-        "label": "CTA button text",
-        "description": "The \"+\" is added on the page. Max 24 chars.",
-        "value": "REGISTER INTEREST",
-        "required": true,
-        "validation": {
-          "maxLength": 24
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "brand_privacyPolicy",
-        "label": "Privacy policy link",
-        "required": true,
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "brand_privacyPolicyText",
-        "label": "Privacy policy text",
-        "description": "At the foot, on the left. Max 30 chars.",
-        "value": "PRIVACY POLICY",
-        "required": true,
-        "validation": {
-          "maxLength": 30
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "brand_socialHeading",
-        "label": "Social heading",
-        "description": "Above the social icons, e.g. CONNECT. Max 20 chars.",
-        "value": "CONNECT",
-        "required": true,
-        "validation": {
-          "maxLength": 20
-        }
-      }
-    ]
-  },
-  {
-    "id": "jsw-footer-column",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "columnHeading",
-        "label": "Column title",
-        "description": "e.g. TECHNOLOGY. Max 20 chars.",
-        "required": true,
-        "validation": {
-          "maxLength": 20
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "links_link1",
-        "label": "Link 1 URL",
-        "description": "Page, #section or full URL. Needs its text too, or it is hidden.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "links_link1Text",
-        "label": "Link 1 text",
-        "description": "e.g. NEVs, max 24 chars. Needs its URL too, or it is hidden.",
-        "validation": {
-          "maxLength": 24
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "links_link2",
-        "label": "Link 2 URL",
-        "description": "Page, #section or full URL. Needs its text too, or it is hidden.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "links_link2Text",
-        "label": "Link 2 text",
-        "description": "e.g. NEVs, max 24 chars. Needs its URL too, or it is hidden.",
-        "validation": {
-          "maxLength": 24
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "links_link3",
-        "label": "Link 3 URL",
-        "description": "Page, #section or full URL. Needs its text too, or it is hidden.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "links_link3Text",
-        "label": "Link 3 text",
-        "description": "e.g. NEVs, max 24 chars. Needs its URL too, or it is hidden.",
-        "validation": {
-          "maxLength": 24
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "links_link4",
-        "label": "Link 4 URL",
-        "description": "Page, #section or full URL. Needs its text too, or it is hidden.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "links_link4Text",
-        "label": "Link 4 text",
-        "description": "e.g. NEVs, max 24 chars. Needs its URL too, or it is hidden.",
-        "validation": {
-          "maxLength": 24
-        }
-      }
-    ]
-  },
-  {
-    "id": "jsw-footer-icon",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "iconImage",
-        "label": "Icon",
-        "description": "White logo, SVG or PNG. Max 4 icons shown; needs name and URL.",
-        "multi": false,
-        "required": true
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "iconImageAlt",
-        "label": "Network name",
-        "description": "e.g. Facebook: read by screen readers, the link text in Variant B. Max 30.",
-        "required": true,
-        "validation": {
-          "maxLength": 30
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "iconLink",
-        "label": "URL",
-        "description": "The JSW Motors profile URL. Needs the icon and name too, or it is hidden.",
-        "required": true
-      }
-    ]
-  },
-  {
-    "id": "jsw-nav",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "brand",
-        "label": "Logo text",
-        "description": "JSW MOTORS shows as the wordmark beside the JSW mark; max 20 characters.",
-        "value": "JSW MOTORS",
-        "required": true,
-        "validation": {
-          "maxLength": 20
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "homeLink",
-        "label": "Logo link",
-        "description": "Where the logo leads, e.g. the JSW home page.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "cta",
-        "label": "Button link",
-        "description": "Where the white button leads.",
-        "required": true,
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "ctaText",
-        "label": "Button text",
-        "description": "Max 17 characters.",
-        "value": "REGISTER INTEREST",
-        "required": true,
-        "validation": {
-          "maxLength": 17
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "links_link1",
-        "label": "Link 1 target",
-        "description": "Optional: a page, a section (/jsw/jsw-phase-3#nev-tech) or a URL.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "links_link1Text",
-        "label": "Link 1 text",
-        "description": "Optional, max 12 characters; shown only with its target.",
-        "validation": {
-          "maxLength": 12
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "links_link2",
-        "label": "Link 2 target",
-        "description": "Optional: a page, a section (/jsw/jsw-phase-3#nev-tech) or a URL.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "links_link2Text",
-        "label": "Link 2 text",
-        "description": "Optional, max 12 characters; shown only with its target.",
-        "validation": {
-          "maxLength": 12
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "links_link3",
-        "label": "Link 3 target",
-        "description": "Optional: a page, a section (/jsw/jsw-phase-3#nev-tech) or a URL.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "links_link3Text",
-        "label": "Link 3 text",
-        "description": "Optional, max 12 characters; shown only with its target.",
-        "validation": {
-          "maxLength": 12
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "links_link4",
-        "label": "Link 4 target",
-        "description": "Optional: a page, a section (/jsw/jsw-phase-3#nev-tech) or a URL.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "links_link4Text",
-        "label": "Link 4 text",
-        "description": "Optional, max 12 characters; shown only with its target.",
-        "validation": {
-          "maxLength": 12
-        }
-      }
-    ]
-  },
-  {
-    "id": "jsw-nav-link",
-    "fields": [
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "link",
-        "label": "Link URL",
-        "description": "Earlier Nav Link: use the block's Link 1-4 fields instead.",
-        "required": true,
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "linkText",
-        "label": "Link text",
-        "description": "Max 12 characters.",
-        "value": "",
-        "required": true,
-        "validation": {
-          "maxLength": 12
-        }
-      }
-    ]
-  },
-  {
-    "id": "jsw-navbar",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "brand",
-        "label": "Brand: logo text as a link (e.g. JSW MOTORS -> home page)",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "links",
-        "label": "Navigation links (a list)",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "cta",
-        "label": "Call-to-action link (e.g. REGISTER INTEREST)",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "jsw-sustainability",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "engine",
-        "label": "Centre engine image (shown first, fades out on scroll)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "engineAlt",
-        "label": "Centre engine image alt",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "text",
-        "label": "Centre headline and paragraph (revealed on scroll)",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "jsw-sustainability-item",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "image",
-        "label": "Card image (cards 1-6: top-left, top-right, middle-left, middle-right, bottom-left, bottom-right)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Alt",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "mg-cards",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "background",
-        "label": "Background Image (map)",
-        "multi": false
-      }
-    ]
-  },
-  {
-    "id": "mg-cards-item",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "image",
-        "label": "Artwork Image",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "value": "",
-        "label": "Alt (city name)"
-      },
-      {
-        "component": "richtext",
-        "name": "text",
-        "value": "",
-        "label": "Link to experience centre",
-        "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "mg-hero",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "image",
-        "label": "Background Image (desktop)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Background Image Alt",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "mobileImage",
-        "label": "Background Image (mobile / portrait)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "mobileImageAlt",
-        "label": "Mobile Image Alt",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "name": "text",
-        "value": "",
-        "label": "Title and links (first link = primary CTA, further links = top-right pills)",
-        "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "mg-masonry-grid-item",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "value": "",
-        "label": "Alt"
-      }
-    ]
-  },
-  {
-    "id": "mg-section-nav",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "label",
-        "value": "",
-        "label": "Label (optional, not rendered; segments are generated from page sections)"
-      }
-    ]
-  },
-  {
-    "id": "mg-timeline-item",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "value": "",
-        "label": "Alt"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "year",
-        "value": "",
-        "label": "Year"
-      },
-      {
-        "component": "richtext",
-        "name": "text",
-        "value": "",
-        "label": "Title and description",
-        "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "mg-vehicles",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "dayBackground",
-        "label": "Day Background Image",
-        "multi": false
-      },
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "nightBackground",
-        "label": "Night Background Image",
-        "multi": false
-      }
-    ]
-  },
-  {
-    "id": "mg-vehicles-item",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "media_dayImage",
-        "label": "Vehicle Image (day)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_dayImageAlt",
-        "value": "",
-        "label": "Vehicle Image Alt (day)"
-      },
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "media_nightImage",
-        "label": "Vehicle Image (night)",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_nightImageAlt",
-        "value": "",
-        "label": "Vehicle Image Alt (night)"
-      },
-      {
-        "component": "richtext",
-        "name": "content_text",
-        "value": "",
-        "label": "Title, tagline and links",
-        "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "open-roles",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "content_heading",
-        "label": "Heading",
-        "description": "Grey first line of the heading; over 14 characters is cut with “…”.",
-        "value": "OPEN ROLES AT",
-        "required": true,
-        "validation": {
-          "maxLength": 14
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "content_headingHighlight",
-        "label": "Heading: dark line",
-        "description": "Dark second line of the heading; over 14 characters is cut with “…”.",
-        "value": "JSW MOTORS",
-        "validation": {
-          "maxLength": 14
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "search_placeholder",
-        "label": "Search box placeholder",
-        "value": "Search Roles",
-        "description": "Text over 35 characters is cut short with “…”.",
-        "validation": {
-          "maxLength": 35
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "search_help",
-        "label": "Search box description",
-        "description": "Text under the search box; over 130 characters is cut short with “…”.",
-        "value": "Search by role, team, or skill. New roles open up as the team grows, so check back soon for what’s new.",
-        "validation": {
-          "maxLength": 130
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "search_filtersLabel",
-        "label": "Filters label",
-        "description": "Label above the filters; over 20 characters is cut short with “…”.",
-        "value": "Filter Roles",
-        "validation": {
-          "maxLength": 20
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "search_emptyMessage",
-        "label": "No results message",
-        "description": "Shown when no role matches; over 80 characters is cut short with “…”.",
-        "value": "No roles found matching your criteria.",
-        "validation": {
-          "maxLength": 80
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "search_clearAll",
-        "label": "Clear all button",
-        "description": "Shown once a filter is ticked; over 15 characters is cut with “…”.",
-        "value": "Clear all",
-        "validation": {
-          "maxLength": 15
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "search_backToTop",
-        "label": "Back to top button",
-        "description": "Shown under the scrolled list; over 25 characters is cut with “…”.",
-        "value": "Back to top",
-        "validation": {
-          "maxLength": 25
-        }
-      }
-    ]
-  },
-  {
-    "id": "open-roles-job",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "roleName",
-        "label": "Job title",
-        "value": "",
-        "required": true,
-        "description": "First 15 roles shown; a title over 65 characters is cut with “…”.",
-        "validation": {
-          "maxLength": 65
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "meta_department",
-        "label": "Department",
-        "value": "",
-        "required": true,
-        "description": "Text over 35 characters is cut short with “…”.",
-        "validation": {
-          "maxLength": 35
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "meta_location",
-        "label": "Location",
-        "description": "E.g. Pune, India (Locations filter); over 20 characters is cut with “…”.",
-        "value": "",
-        "required": true,
-        "validation": {
-          "maxLength": 20
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "meta_tags",
-        "label": "Other filter values",
-        "description": "Hidden filter words, comma-separated (e.g. 3-5 years); max 100 characters.",
-        "value": "",
-        "validation": {
-          "maxLength": 100
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "button",
-        "label": "Button link",
-        "description": "The application page or form for this role.",
-        "required": true
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "buttonText",
-        "label": "Button text",
-        "value": "APPLY NOW",
-        "required": true,
-        "description": "At most 15 characters, so the button keeps its size.",
-        "validation": {
-          "maxLength": 15
-        }
-      }
-    ]
-  },
-  {
-    "id": "open-roles-filter",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "categoryName",
-        "label": "Dropdown name",
-        "description": "Dropdown label, e.g. Locations; over 25 characters is cut with “…”.",
-        "required": true,
-        "validation": {
-          "maxLength": 25
-        }
-      },
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "filterField",
-        "label": "Matches the role's",
-        "description": "The Job Role field the ticked options are matched against.",
-        "value": "auto",
-        "options": [
-          {
-            "name": "Automatic (from the filter name)",
-            "value": "auto"
-          },
-          {
-            "name": "Location",
-            "value": "location"
-          },
-          {
-            "name": "Department",
-            "value": "department"
-          },
-          {
-            "name": "Other filter values",
-            "value": "tags"
-          },
-          {
-            "name": "Any of its text",
-            "value": "any"
-          }
-        ]
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "filterOptions",
-        "label": "Options",
-        "description": "The checkboxes: Add one per option; over 35 characters is cut with “…”.",
-        "required": true,
-        "multi": true
-      }
-    ]
-  },
-  {
-    "id": "open-roles-image",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false,
-        "required": true,
-        "description": "A gallery image: JPG, JPEG or PNG."
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Alt text",
-        "value": "",
-        "description": "Describes the image for screen readers; at most 125 characters.",
-        "validation": {
-          "maxLength": 125
-        }
-      }
-    ]
-  },
-  {
-    "id": "parallax-collage",
-    "fields": [
-      {
-        "component": "richtext",
-        "valueType": "string",
-        "name": "text",
-        "label": "Main heading and subtitle",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "parallax-collage-item",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Alt",
-        "value": ""
-      },
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "position",
-        "label": "Place in the design",
-        "value": "",
-        "description": "Each place holds one image; an image without a place is not shown.",
-        "options": [
-          {
-            "name": "Centre engine (flies in, first screen)",
-            "value": "center-engine"
-          },
-          {
-            "name": "First screen: charger (top left)",
-            "value": "card-charger"
-          },
-          {
-            "name": "First screen: bridge (top right)",
-            "value": "card-bridge"
-          },
-          {
-            "name": "First screen: room (bottom left)",
-            "value": "card-room"
-          },
-          {
-            "name": "First screen: spring (bottom right)",
-            "value": "card-spring"
-          },
-          {
-            "name": "Second screen: phone (top left)",
-            "value": "card-phone"
-          },
-          {
-            "name": "Second screen: Jetour (top right)",
-            "value": "card-jetour"
-          },
-          {
-            "name": "Second screen: chassis (bottom left)",
-            "value": "card-chassis"
-          },
-          {
-            "name": "Second screen: stage (bottom right)",
-            "value": "card-stage"
-          }
-        ]
+        "description": "Up to 8 bullets: x, y | TITLE | description (40 / 200 characters). x, y = % from bottom-left; drag in preview. Cover: link TITLE to its photo."
       }
     ]
   },
@@ -3464,6 +1904,7 @@
         "valueType": "string",
         "name": "consent",
         "label": "Consent Text",
+        "description": "Press Enter for a second consent (marketing). Both must be ticked.",
         "required": true,
         "value": "I agree to JSW Motors storing my details and contacting me about the launch, reservations and related updates over email, SMS, WhatsApp and phone, as in the <a href=\"#privacy\">Privacy Notice.</a>"
       },
@@ -3487,7 +1928,7 @@
         "valueType": "string",
         "name": "requestSent",
         "label": "Request Sent Pop-up",
-        "description": "Booking only (used when the Thank-you Page Link is empty). The heading is the pop-up's title (e.g. Request sent to Meridian Motors); each paragraph starting with a bold label is a row (e.g. **Dealer** Meridian Motors, Plot 14, Sector 54, Golf Course Road, Gurgaon); a plain paragraph is the status line (e.g. Waiting for Meridian Motors to call you); a link is the outlined button beside Done (e.g. Explore the Combat to #combat). The visitor's email and contact are added automatically.",
+        "description": "Booking only, when no Thank-you link. Heading = title; bold-label paragraphs = rows; plain paragraph = status; link = outlined button.",
         "condition": {
           "===": [
             {
@@ -3501,8 +1942,8 @@
         "component": "text",
         "valueType": "string",
         "name": "mapName",
-        "label": "Map Pop-up Name",
-        "description": "Booking only. The bold line of the pop-up over the map's pin, e.g. Meridian Motors.",
+        "label": "Dealer Name",
+        "description": "Booking only. The dealer's name on the Find Us card, e.g. Meridian Motors.",
         "condition": {
           "===": [
             {
@@ -3517,7 +1958,7 @@
         "valueType": "string",
         "name": "mapAddress",
         "label": "Map Address",
-        "description": "Booking only. The address the Google map shows and marks, e.g. Plot 14, Sector 54, Gurgaon; also the pop-up's second line. With it the map replaces the Decorative Image (which stays as the fallback); clicking the map opens the address in Google Maps.",
+        "description": "Booking only. Address the map shows and marks; also the pop-up's second line. Replaces the Decorative Image; clicking opens Google Maps.",
         "condition": {
           "===": [
             {
@@ -3532,7 +1973,7 @@
         "valueType": "string",
         "name": "mapCoordinates",
         "label": "Map Coordinates",
-        "description": "Booking only. The dealer's latitude and longitude, comma-separated, e.g. 28°26' N, 77°06' E (or 28.4333, 77.1). Clicking the map and Get directions go to this exact point in Google Maps (else to the Map Address); the Find Us Card also shows them at the top corners of its drawing.",
+        "description": "Booking only. Latitude, longitude, comma-separated (degrees or decimal). Map clicks and Get directions go here, else to the Map Address.",
         "condition": {
           "===": [
             {
@@ -3547,13 +1988,13 @@
         "valueType": "string",
         "name": "wayfindRegion",
         "label": "Find Us: Region",
-        "description": "Find Us Card only. Under the pin on the map drawing, e.g. Gurugram · Haryana.",
+        "description": "Booking only. Under the pin on the map drawing, e.g. Gurugram · Haryana.",
         "condition": {
           "===": [
             {
-              "var": "classes_wayfind"
+              "var": "classes"
             },
-            true
+            "booking"
           ]
         }
       },
@@ -3562,13 +2003,13 @@
         "valueType": "string",
         "name": "wayfindCity",
         "label": "Find Us: City",
-        "description": "Find Us Card only. Beside the pin icon under the address, e.g. Gurugram, India.",
+        "description": "Booking only. Beside the pin icon under the address, e.g. Gurugram, India.",
         "condition": {
           "===": [
             {
-              "var": "classes_wayfind"
+              "var": "classes"
             },
-            true
+            "booking"
           ]
         }
       },
@@ -3577,13 +2018,13 @@
         "valueType": "string",
         "name": "wayfindPin",
         "label": "Find Us: PIN Code",
-        "description": "Find Us Card only. The postal code, e.g. 122011 (shown as PIN 122011).",
+        "description": "Booking only. The postal code, e.g. 122011 (shown as PIN 122011).",
         "condition": {
           "===": [
             {
-              "var": "classes_wayfind"
+              "var": "classes"
             },
-            true
+            "booking"
           ]
         }
       },
@@ -3592,13 +2033,13 @@
         "valueType": "string",
         "name": "wayfindNote",
         "label": "Find Us: Closing Line",
-        "description": "Find Us Card only. The line along the card's foot, e.g. We look forward to meeting you.",
+        "description": "Booking only. The line along the card's foot, e.g. We look forward to meeting you.",
         "condition": {
           "===": [
             {
-              "var": "classes_wayfind"
+              "var": "classes"
             },
-            true
+            "booking"
           ]
         }
       },
@@ -3606,7 +2047,7 @@
         "component": "select",
         "name": "classes",
         "label": "Style",
-        "description": "Default: the registration form. Booking: the dealer microsite's quote request: the details (email optional, pincode as in Default), then the OTP and the Request Sent pop-ups; the lead is sent with source Dealer Microsite and channel Digital. The Decorative Image is the map beside it.",
+        "description": "Default: registration form. Booking: dealer quote request (email optional) with OTP and Request Sent pop-ups; the Decorative Image is the map.",
         "value": "",
         "options": [
           {
@@ -3618,21 +2059,6 @@
             "value": "booking"
           }
         ]
-      },
-      {
-        "component": "boolean",
-        "valueType": "boolean",
-        "name": "classes_wayfind",
-        "label": "Find Us Card",
-        "description": "Booking only. The right side shows a Find us card instead of the map: an Our showroom map drawing, the dealer's name (Map Pop-up Name) and address (Map Address), city and PIN, a Get directions button to Google Maps and a closing line. The form on the left is unchanged.",
-        "condition": {
-          "===": [
-            {
-              "var": "classes"
-            },
-            "booking"
-          ]
-        }
       }
     ]
   },
@@ -3657,14 +2083,14 @@
         "valueType": "string",
         "name": "index",
         "label": "Query Index Path",
-        "description": "Index to read articles from, e.g. /news-index.json. Another site's index can be given as a full URL (e.g. https://www.jswmotors.com/news-index.json for a dealer site): its articles then link to that site. That site must allow this one to read it (CORS)."
+        "description": "Index to read articles from, e.g. /news-index.json, or another site's full index URL (articles then link there; it must allow CORS)."
       },
       {
         "component": "select",
         "valueType": "string",
         "name": "show",
         "label": "Show",
-        "description": "Current Page Tags: articles sharing this page's tags (the block is hidden when the page has no tags). Latest articles: the newest articles from the Root Path, whatever their tags.",
+        "description": "Current Page Tags: articles sharing this page's tags (hidden when it has none). Latest articles: the newest from the Root Path.",
         "value": "",
         "options": [
           {
@@ -3695,7 +2121,7 @@
         "valueType": "string",
         "name": "classes",
         "label": "Style",
-        "description": "Center (default): the heading centred over the cards. Left: the eyebrow and heading on the left, then title and summary under each image. In both, the View all button sits on the right of the heading.",
+        "description": "Center: heading centred over the cards. Left: eyebrow and heading on the left. View all always sits right of the heading.",
         "value": "",
         "options": [
           {
@@ -3711,385 +2137,238 @@
     ]
   },
   {
-    "id": "reservation-confirmation",
+    "id": "reserve-flow",
     "fields": [
       {
-        "component": "select",
-        "valueType": "string",
-        "name": "layoutVariant",
-        "label": "Select Layout Style",
-        "value": "layout-centered",
-        "options": [
-          {
-            "name": "Option 1: Centered Layout",
-            "value": "layout-centered"
-          },
-          {
-            "name": "Option 2: Split Layout (Text on Right)",
-            "value": "layout-split"
-          }
-        ]
-      },
-      {
         "component": "reference",
         "valueType": "string",
-        "name": "media_background",
-        "label": "Background image",
-        "description": "Full-page landscape behind the card: JPG, JPEG or PNG.",
+        "name": "image",
+        "label": "Car Image",
         "multi": false
       },
       {
         "component": "text",
         "valueType": "string",
-        "name": "media_backgroundAlt",
-        "label": "Background image alt",
-        "value": "",
-        "description": "Describes the background for screen readers. Max 125 characters.",
-        "validation": {
-          "maxLength": 125
-        }
-      },
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "media_foreground",
-        "label": "Foreground image",
-        "description": "The car filling the card, behind the text: JPG, JPEG or PNG.",
-        "multi": false
+        "name": "priceLabel",
+        "label": "Price Label",
+        "value": "Reservation amount"
       },
       {
         "component": "text",
         "valueType": "string",
-        "name": "media_foregroundAlt",
-        "label": "Foreground image alt",
-        "value": "",
-        "description": "Describes the car for screen readers. Max 125 characters.",
-        "validation": {
-          "maxLength": 125
-        }
+        "name": "price",
+        "label": "Price",
+        "value": "₹10,000"
       },
       {
         "component": "text",
         "valueType": "string",
-        "name": "content_heading",
-        "label": "Main heading",
-        "value": "CONFIRMED",
-        "description": "Title - the big heading on the card. Max 64 characters; 32 shown.",
-        "validation": {
-          "maxLength": 64
-        }
+        "name": "priceNote",
+        "label": "Price Note"
       },
       {
         "component": "text",
         "valueType": "string",
-        "name": "content_subheading",
-        "label": "Personalized subheading",
-        "description": "Title - {NAME} for the name. Max 64 characters; 32 shown.",
-        "value": "YOU’RE IN, {NAME}.",
-        "validation": {
-          "maxLength": 64
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "content_message",
-        "label": "Confirmation message",
-        "description": "Description - a line per sentence; {email} for the email. Max 200 characters.",
-        "value": "We’ll message you when allocation opens. Your receipt is on its way to {email}.",
-        "validation": {
-          "maxLength": 200
-        }
+        "name": "modelLine",
+        "label": "Model Line",
+        "description": "The model name exactly as in the product master, e.g. COMBAT. Sent with the reservation; shoppers do not see it."
       }
     ]
   },
   {
-    "id": "reservation-form",
+    "id": "reserve-flow-content",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "key",
+        "label": "Content For",
+        "value": "details",
+        "options": [
+          {
+            "name": "Step 1 – heading and intro",
+            "value": "details"
+          },
+          {
+            "name": "Step 1 – consents (privacy, then marketing after Enter)",
+            "value": "consent"
+          },
+          {
+            "name": "Data-protection notice",
+            "value": "legal"
+          },
+          {
+            "name": "Step 2 – heading and variant label",
+            "value": "configure"
+          },
+          {
+            "name": "Price label on mobile",
+            "value": "price-mobile"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "contentImage",
+        "label": "Image",
+        "multi": false
+      }
+    ]
+  },
+  {
+    "id": "reserve-flow-option",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "type",
+        "label": "Option Type",
+        "value": "exterior",
+        "options": [
+          {
+            "name": "Variant",
+            "value": "variant"
+          },
+          {
+            "name": "Exterior Colour",
+            "value": "exterior"
+          },
+          {
+            "name": "Interior Colour",
+            "value": "interior"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "optionName",
+        "label": "Name"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "swatch",
+        "label": "Swatch Colour(s) (one or two hex values)"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "optionImage",
+        "label": "Car Image for this Colour",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "code",
+        "label": "Code",
+        "description": "Product-master name sent with the reservation to identify this variant or colour, exactly as the master has it (e.g. JX5, TAWANG WHITE, BLUE-WHITE). Shoppers see the name, not the code. Empty: the name is sent."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "exteriors",
+        "label": "Available with Exterior Colour(s)",
+        "description": "Interior colours only. Exterior colour names or codes this interior is offered with, separated by commas (e.g. Nilgiri Green, Arakan Black). Leave empty to offer it with every exterior colour.",
+        "condition": {
+          "===": [
+            {
+              "var": "type"
+            },
+            "interior"
+          ]
+        }
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "variants",
+        "label": "Available with Variant(s)",
+        "description": "Exterior and interior colours only. Variant names or codes this colour is offered with, separated by commas (e.g. JX7, JX5). Empty: every variant."
+      }
+    ]
+  },
+  {
+    "id": "reserve-status",
     "fields": [
       {
         "component": "reference",
         "valueType": "string",
-        "name": "media_background",
-        "label": "Background image",
-        "description": "Full-page landscape behind the card: JPG, JPEG or PNG.",
+        "name": "image",
+        "label": "Car Image",
+        "description": "The car beside the Payment pending and Payment failed screens.",
         "multi": false
       },
       {
         "component": "text",
         "valueType": "string",
-        "name": "media_backgroundAlt",
-        "label": "Background image alt",
-        "value": "",
-        "description": "Describes the background for screen readers. Max 125 characters.",
-        "validation": {
-          "maxLength": 125
-        }
+        "name": "priceLabel",
+        "label": "Price Label",
+        "value": "Reservation amount"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "price",
+        "label": "Price",
+        "value": "₹10,000"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "priceNote",
+        "label": "Price Note",
+        "description": "Under the price on desktop."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "priceMobile",
+        "label": "Price Label on Mobile",
+        "value": "Total payable today"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "pending",
+        "label": "Payment Pending",
+        "description": "A short tag line (e.g. Payment pending), the heading, the text, a link as the Retry button (it checks the payment again) and a closing note."
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "failed",
+        "label": "Payment Failed",
+        "description": "A short tag line (e.g. Payment failed), the heading, the text, a link as the Try again button (back to Build your Combat with the buyer's choices) and a closing note."
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "reserved",
+        "label": "Reserved",
+        "description": "The big word (Heading 2, e.g. Reserved), the greeting (Heading 3, {firstName} is the buyer's first name) and the text ({email} is the buyer's email)."
       },
       {
         "component": "reference",
         "valueType": "string",
-        "name": "media_foreground",
-        "label": "Foreground image",
-        "description": "The car on the left half of the card: JPG, JPEG or PNG.",
+        "name": "reservedBackground",
+        "label": "Reserved Background",
         "multi": false
       },
       {
-        "component": "text",
+        "component": "reference",
         "valueType": "string",
-        "name": "media_foregroundAlt",
-        "label": "Foreground image alt",
-        "value": "",
-        "description": "Describes the car for screen readers. Max 125 characters.",
-        "validation": {
-          "maxLength": 125
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_priceLabel",
-        "label": "Pricing: label",
-        "value": "RESERVATION AMOUNT",
-        "description": "Label - the small line above the amount. Max 32 characters.",
-        "validation": {
-          "maxLength": 32
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_priceAmount",
-        "label": "Pricing: amount (₹)",
-        "value": "10000",
-        "description": "Rupees (e.g. 10000), shown as ₹10,000 and charged. Max 12 characters.",
-        "validation": {
-          "maxLength": 12
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_priceBadge",
-        "label": "Pricing: badge",
-        "value": "REFUNDABLE",
-        "description": "Badge - the tag beside the label; empty for none. Max 16 characters.",
-        "validation": {
-          "maxLength": 16
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "media_priceNote",
-        "label": "Pricing: note",
-        "value": "Total payable today. Refundable until you confirm your order. You’ll complete payment securely with our payment partner.",
-        "description": "Description - the text under the amount. Max 200 characters.",
-        "validation": {
-          "maxLength": 200
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "content_heading",
-        "label": "Heading",
-        "value": "RESERVE NOW",
-        "description": "Title - the heading above the form. Max 64 characters; 32 shown.",
-        "validation": {
-          "maxLength": 64
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "content_subheading",
-        "label": "Subheading",
-        "value": "Allocation opens December 2026. Cars are assigned in the order reservations are placed.",
-        "description": "Description - the text under the heading. Max 200 characters.",
-        "validation": {
-          "maxLength": 200
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "content_disclaimer",
-        "label": "Disclaimer text",
-        "description": "Small print - the text below the button. Max 300 characters.",
-        "value": "JSW Motors processes this data only for the purpose above, under the DPDP Act, 2023. Consent is optional and you can withdraw it or request erasure anytime at privacy@jswmotors.com. Full Privacy Notice.",
-        "validation": {
-          "maxLength": 300
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "content_pendingHeading",
-        "label": "Pending title",
-        "description": "Title - shown with the spinner. Max 64 characters; 32 shown.",
-        "value": "Processing your reservation",
-        "validation": {
-          "maxLength": 64
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "content_pendingDescription",
-        "label": "Pending description",
-        "description": "Description - the line under the pending title. Max 200 characters.",
-        "value": "Please wait while we process your request.",
-        "validation": {
-          "maxLength": 200
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "form_action",
-        "label": "Form action URL",
-        "description": "Where the form data is sent; not used yet. Max 500 characters.",
-        "value": "",
-        "validation": {
-          "maxLength": 500
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "form_cities",
-        "label": "City options",
-        "description": "The Select City choices: Add one per city. Max 40 characters each.",
-        "multi": true,
-        "validation": {
-          "maxLength": 40
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "form_checkoutName",
-        "label": "Razorpay: name shown",
-        "value": "JSW Motors",
-        "description": "Title - the name in the Razorpay window. Max 64 characters.",
-        "validation": {
-          "maxLength": 64
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "form_checkoutDescription",
-        "label": "Razorpay: description",
-        "value": "Vehicle reservation",
-        "description": "Description - the line under it in Razorpay. Max 200 characters.",
-        "validation": {
-          "maxLength": 200
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "form_button",
-        "label": "Button link",
-        "description": "The page opened after a successful payment (the confirmation page).",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "form_buttonText",
-        "label": "Button text",
-        "value": "PROCEED",
-        "description": "Button label. Max 24 characters.",
-        "validation": {
-          "maxLength": 24
-        }
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "form_failure",
-        "label": "Failure page link",
-        "description": "The page opened when the payment fails.",
-        "validation": {
-          "rootPath": "/content/eds-idx/jsw"
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "fields_firstNamePlaceholder",
-        "label": "First name placeholder",
-        "value": "First Name*",
-        "description": "Placeholder of the first name field. Max 32 characters.",
-        "validation": {
-          "maxLength": 32
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "fields_lastNamePlaceholder",
-        "label": "Last name placeholder",
-        "value": "Last Name*",
-        "description": "Placeholder of the last name field. Max 32 characters.",
-        "validation": {
-          "maxLength": 32
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "fields_mobilePlaceholder",
-        "label": "Mobile number placeholder",
-        "value": "Mobile Number*",
-        "description": "Placeholder of the mobile field. Max 32 characters.",
-        "validation": {
-          "maxLength": 32
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "fields_emailPlaceholder",
-        "label": "Email placeholder",
-        "value": "Email Address",
-        "description": "Placeholder of the email field. Max 32 characters.",
-        "validation": {
-          "maxLength": 32
-        }
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "fields_cityPlaceholder",
-        "label": "City dropdown placeholder",
-        "value": "Select City",
-        "description": "The first, empty choice of the city list. Max 32 characters.",
-        "validation": {
-          "maxLength": 32
-        }
-      },
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "fields_editorView",
-        "label": "Editor view",
-        "description": "Editor only: the form or the pending state here; the page starts on the form.",
-        "value": "form",
-        "options": [
-          {
-            "name": "Form",
-            "value": "form"
-          },
-          {
-            "name": "Pending state (edit its title and description)",
-            "value": "pending"
-          }
-        ]
+        "name": "reservedCar",
+        "label": "Reserved Car Image",
+        "multi": false
       }
     ]
   },
@@ -4101,7 +2380,7 @@
         "valueType": "string",
         "name": "classes",
         "label": "Auto-scroll",
-        "description": "Automatically rotate the deck at a fixed interval. Requires min. 2 cards and max. 12 cards. Strip: a flat row of cards with previous and next buttons instead of the arc (no auto-scroll).",
+        "description": "Rotates the deck at a fixed interval; needs 2 to 12 cards. Strip: a flat row with previous and next buttons, no auto-scroll.",
         "value": "",
         "options": [
           {
@@ -4551,7 +2830,7 @@
         "component": "multiselect",
         "name": "classes",
         "label": "Style",
-        "description": "Combine freely, e.g. Vertical + Pills. Accordion on mobile stacks the tabs below 600px. Specs lays out a spec comparison: give each tab a Fragment holding a Columns block (one column per model; row 1 the model names, every other cell a label and a value as two paragraphs). Locations shows each tab as an image tile: give each tab a city Title and one image as its Content; the open tab's image fills the section. FAQ puts text tabs above the accordions of a Light FAQ section: each tab then asks only for its Title; add one Accordion block per tab after the Tabs block in the same section (the first accordion goes in the first tab, and so on).",
+        "description": "Combine freely. Specs: a Fragment with a Columns block per tab. Locations: a Title and one image per tab. FAQ: one Accordion per tab after Tabs.",
         "options": [
           {
             "name": "Vertical",

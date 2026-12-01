@@ -3,6 +3,7 @@
 import { loadCSS } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import { cellVal, consumeSettingsRows, inEditor } from '../../scripts/utils/common.js';
+import { token, trackInteraction, userInput } from '../../scripts/utils/datalayer.js';
 
 // tabs the Vertical style takes inside a Light section (tabs-vertical-light.js)
 const VERTICAL_LIGHT_MAX = 7;
@@ -203,6 +204,12 @@ function wireCombatComfortMotion(block, list, buttons, panels, select) {
     const thumb = document.createElement('div');
     thumb.className = 'tabs-thumb';
     thumb.style.setProperty('--tab-index', i);
+    Object.assign(thumb.dataset, {
+      cta: buttons[i].dataset.cta,
+      ctaPosition: buttons[i].dataset.ctaPosition,
+      ctaText: buttons[i].dataset.ctaText,
+      ui: 'tab-select',
+    });
     const picture = panel.querySelector(':scope > .tabs-panel-image picture, :scope > .tabs-panel-image img');
     if (picture) {
       const copy = picture.cloneNode(true);
@@ -394,6 +401,10 @@ export default async function decorate(block) {
     button.textContent = title || `Tab ${i + 1}`;
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-controls', row.id);
+    button.dataset.cta = `tabs:${token(button.textContent) || `tab-${i + 1}`}:filter`;
+    button.dataset.ctaPosition = String(i + 1);
+    button.dataset.ctaText = button.textContent;
+    button.dataset.ui = 'tab-select';
 
     // position for layouts that interleave tabs and panels (accordion-mobile)
     button.style.setProperty('--tab-index', i);
@@ -457,6 +468,15 @@ export default async function decorate(block) {
     }
   };
   select(Math.min(Math.max(openIndex, 0), buttons.length - 1));
+  // product pages: only a tab the visitor chose (click, key, swipe), not hover or a link
+  const byUser = userInput(block);
+  block.addEventListener('tabs:change', ({ target, detail: { index, previous } }) => {
+    if (target !== block || !byUser()) return;
+    const label = (i) => buttons[i]?.dataset.ctaText;
+    trackInteraction(buttons[index], 'tab-select', {
+      value: label(index), previousValue: label(previous), index: index + 1, total: buttons.length,
+    });
+  });
   if (block.classList.contains('faq')) wireTabScroll(block, list);
   // Specs: a row with a value per model gets its label on each value (tabs.css shows it over
   // the value on the spec sheet); the first row is the model names

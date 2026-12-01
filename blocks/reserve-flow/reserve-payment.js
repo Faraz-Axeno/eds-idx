@@ -1,106 +1,145 @@
 /*
- * PayU Hosted Checkout handoff for the reserve flow.
- *
- * The browser never sees the PayU merchant salt and never decides the amount.
- * JSW's reservation API:
- *   1. POST {api}/payments        creates the reservation + PayU transaction and
- *                                 returns the signed PayU form fields
- *   2. (PayU posts the result to the API's surl/furl; the API verifies the
- *       response hash, confirms with PayU's verify_payment API and redirects
- *       the buyer to the returnUrl sent in step 1, the status page:
- *       /reserve/status?payment=<success|pending|error>&txnid=<txnid>)
- *   3. GET  {api}/payments/{txnid} returns the verified status for display
- *
- * See docs/payu-integration.md for the full contract.
+ * Booking and PayU handoff for the reserve flow (JSW Booking APIs, /api/v1/web):
+ *   1. POST booking/init                  creates the booking (the amount comes from the
+ *                                         product master, never from here) and returns the
+ *                                         signed PayU fields
+ *   2. the browser POSTs those fields to PayU (redirectToPayU)
+ *   3. the booking service redirects the buyer to <website><status path>?payment=<pending|
+ *      success|failed>&transactionId=JSW… (status path: placeholder reserveStatusPath); the
+ *      status page reads the real status:
+ *   4. GET booking/status?transactionId=JSW…
+ * The browser never sees the PayU salt, and the Salesforce lead is created by the service
+ * when the booking is created.
  */
 
+import { getMetadata } from '../../scripts/aem.js';
+import { callApi, resolveApiBase, resolveEnv } from '../../scripts/utils/web-api.js';
+import { fetchPlaceholders } from '../../scripts/utils/common.js';
+
+const PAYU_URLS = { stage: 'https://test.payu.in/_payment', prod: 'https://secure.payu.in/_payment' };
 const PAYU_HOSTS = ['secure.payu.in', 'test.payu.in'];
-const STATUSES = ['success', 'pending', 'failed'];
-const TIMEOUT_MS = 15000;
+// booking references: JSW + letters and digits (e.g. JSWX1P4Z5N2QJFM)
+const TRANSACTION_ID_RE = /^JSW[A-Z0-9]{8,24}$/i;
 
-export class PaymentError extends Error {}
+// the booking service's payment statuses, by what the customer is shown
+const SUCCESS = ['successful', 'confirmed', 'cleared', 'success'];
+const PENDING = ['pending', 'pending clearance'];
+const FAILED = ['failed', 'bounced', 'refunded', 'void', 'failure', 'error'];
 
-/** Normalise any status string to success | pending | failed. */
+export class PaymentError extends Error {
+  constructor(message, code = '', data = {}) {
+    super(message);
+    this.code = code;
+    this.data = data;
+  }
+}
+
+export const isTransactionId = (value) => TRANSACTION_ID_RE.test(String(value || ''));
+
+/** Any payment status (the service's or the ?payment= hint's) as success | pending | failed. */
 export function normaliseStatus(status) {
-  const s = String(status || '').toLowerCase();
-  if (STATUSES.includes(s)) return s;
-  if (['failure', 'failed', 'error', 'usercancelled', 'cancelled', 'dropped', 'bounced'].includes(s)) return 'failed';
+  const s = String(status || '').trim().toLowerCase();
+  if (SUCCESS.includes(s)) return 'success';
+  if (FAILED.includes(s)) return 'failed';
+  if (PENDING.includes(s)) return 'pending';
   // anything unknown is treated as pending: the buyer is told not to pay again
   return 'pending';
 }
 
-async function request(url, options = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  try {
-    const resp = await fetch(url, {
-      ...options,
-      headers: { Accept: 'application/json', ...(options.headers || {}) },
-      signal: controller.signal,
-    });
-    let body = null;
-    try {
-      body = await resp.json();
-    } catch (e) { /* empty or non-JSON body */ }
-    if (!resp.ok) {
-      throw new PaymentError((body && body.message) || `Request failed (${resp.status})`);
-    }
-    return body || {};
-  } catch (e) {
-    if (e instanceof PaymentError) throw e;
-    throw new PaymentError(e.name === 'AbortError' ? 'Request timed out' : e.message);
-  } finally {
-    clearTimeout(timer);
+/** The API base: metadata "reserve-api", else the web API's (otp-api-base or /api/v1/web). */
+export const resolveBase = () => (getMetadata('reserve-api') || '').trim().replace(/\/+$/, '')
+  || resolveApiBase();
+
+/** The website address the PayU return URLs are built on: it must match the service's. */
+export const websiteOrigin = () => (getMetadata('reserve-website') || window.location.origin)
+  .trim().replace(/\/+$/, '');
+
+/** The status page's path (placeholder reserveStatusPath, else /reserve/status). */
+export async function statusPath() {
+  const { reserveStatusPath } = await fetchPlaceholders();
+  return `/${String(reserveStatusPath || '/reserve/status').trim().replace(/^\/+|\/+$/g, '')}`;
+}
+
+/**
+ * The PayU checkout URL: placeholder payuUrl (authored per environment), else the built-in
+ * default for this environment. redirectToPayU still refuses any host that is not a PayU
+ * checkout host.
+ */
+async function payuUrl() {
+  const { payuUrl: authored } = await fetchPlaceholders();
+  return (authored || '').trim() || PAYU_URLS[resolveEnv()];
+}
+
+/**
+ * Creates the booking.
+ * @param {string} base API base
+ * @param {object} body booking/init request (productInfo, mobile, verificationToken, …)
+ * @returns {Promise<object>} the PayU fields (data of the response)
+ */
+export async function createBooking(base, body) {
+  const res = await callApi(base, 'booking/init', body);
+  if (res.code !== 'BOOKING_INITIATED') {
+    throw new PaymentError(res.message || 'Booking failed', res.code, res.data);
   }
-}
-
-/**
- * Ask the reservation API to create a PayU transaction.
- * @param {string} api API base URL
- * @param {object} order buyer details and configuration (no amount)
- * @param {string} [returnUrl] where the API sends the buyer back (the status page)
- * @returns {Promise<{txnid: string, action: string, params: object}>}
- */
-export async function createPayment(api, order, returnUrl = `${window.location.origin}${window.location.pathname}`) {
-  const data = await request(`${api.replace(/\/$/, '')}/payments`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...order, returnUrl }),
-  });
-  if (!data.action || !data.params || !data.params.hash || !data.params.txnid) {
-    throw new PaymentError('Incomplete payment response');
+  const { data } = res;
+  if (!data || !data.hash || !data.transactionId || !data.key) {
+    throw new PaymentError('Incomplete payment response', 'INCOMPLETE');
   }
-  return { txnid: data.params.txnid, action: data.action, params: data.params };
+  return data;
 }
 
 /**
- * Get the verified status of a transaction from the reservation API.
- * @returns {Promise<{status: string, firstName?: string, email?: string}>}
+ * The booking's status from the booking service.
+ * @returns {Promise<{status: string, paymentStatus: string, transactionId: string}>}
  */
-export async function getPaymentStatus(api, txnid) {
-  const data = await request(`${api.replace(/\/$/, '')}/payments/${encodeURIComponent(txnid)}`);
-  return { ...data, status: normaliseStatus(data.status) };
+export async function getBookingStatus(base, transactionId) {
+  if (!isTransactionId(transactionId)) throw new PaymentError('Invalid transaction ID', 'INVALID_PAYLOAD');
+  const res = await callApi(base, `booking/status?transactionId=${encodeURIComponent(transactionId)}`);
+  if (res.code !== 'BOOKING_STATUS' || !res.data) {
+    throw new PaymentError(res.message || 'Status unavailable', res.code, res.data);
+  }
+  return { ...res.data, status: normaliseStatus(res.data.paymentStatus) };
 }
 
 /**
- * Send the buyer to PayU by POSTing the signed fields. Refuses any action URL
- * that is not a PayU checkout host.
+ * Sends the buyer to PayU by POSTing the booking's signed fields, each exactly as returned
+ * (the hash covers every value). Refuses any action URL that is not a PayU checkout host.
+ * @param {object} data the booking/init data
  */
-export function redirectToPayU(action, params) {
+export async function redirectToPayU(data) {
   let url;
   try {
-    url = new URL(action);
+    url = new URL(await payuUrl());
   } catch (e) {
     throw new PaymentError('Invalid payment URL');
   }
   if (url.protocol !== 'https:' || !PAYU_HOSTS.includes(url.hostname)) {
     throw new PaymentError('Unexpected payment URL');
   }
+  const site = websiteOrigin();
+  const path = await statusPath();
+  const fields = {
+    key: data.key,
+    txnid: data.transactionId,
+    amount: data.bookingAmount,
+    productinfo: data.productinfo,
+    firstname: data.firstname,
+    lastname: data.lastname,
+    email: data.email,
+    phone: data.phone,
+    surl: data.surl,
+    furl: data.furl,
+    hash: data.hash,
+    enforce_paymethod: data.enforce_paymethod,
+    udf3: `${site}${path}?payment=pending`,
+    udf4: `${site}${path}?payment=success`,
+    udf5: `${site}${path}?payment=failed`,
+  };
   const form = document.createElement('form');
   form.method = 'POST';
   form.action = url.href;
   form.hidden = true;
-  Object.entries(params).forEach(([name, value]) => {
+  Object.entries(fields).forEach(([name, value]) => {
     if (value === undefined || value === null) return;
     const input = document.createElement('input');
     input.type = 'hidden';

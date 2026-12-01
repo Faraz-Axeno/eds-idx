@@ -12,7 +12,7 @@
               "model": "dealer-locator",
               "finderHeading": "<p>The JSW Motors network</p><h2>Find your place.</h2><p>Choose a state, city, and pincode to explore the JSW Motors network near you.</p>",
               "resultsHeading": "<p>JSW Motors network</p><h2>Closer to what's next.</h2><p>Reference listings</p>",
-              "pageSize": 4
+              "pageSize": 6
             }
           }
         }
@@ -41,8 +41,8 @@
           "component": "text",
           "valueType": "string",
           "name": "finderHint",
-          "label": "Finder Note (Optional)",
-          "description": "The small line under the filters, its parts split by a —, e.g. Filter by location — State · City · Pincode."
+          "label": "Finder Note (Not Shown)",
+          "description": "No longer shown on the page; leave empty."
         },
         {
           "component": "richtext",
@@ -64,7 +64,7 @@
           "name": "pageSize",
           "label": "Dealers per Page",
           "description": "How many dealer cards each page of results shows (two per row on desktop).",
-          "value": 4,
+          "value": 6,
           "validation": {
             "numberMin": 2,
             "numberMax": 24

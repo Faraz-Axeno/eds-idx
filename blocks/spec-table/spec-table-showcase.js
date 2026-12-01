@@ -2,6 +2,7 @@
 
 import { inEditor } from '../../scripts/utils/common.js';
 import decorateBrochure from '../../scripts/utils/brochure.js';
+import { linkCta, tagComponent } from '../../scripts/utils/datalayer.js';
 
 // a paragraph holding only pictures (and spaces)
 const pictureOnly = (p) => !!p.querySelector('picture, img') && !p.textContent.trim();
@@ -359,6 +360,8 @@ export default function decorateShowcase(section) {
   section.dataset.specsDrawing = 'true';
   const wrapper = section.querySelector(':scope > .default-content-wrapper');
   if (!wrapper) return;
+  // its clipped titles aren't floating layers: a scroll over them pages
+  section.dataset.snapPassthrough = '';
   const editing = !!document.querySelector('[data-aue-resource]');
   const paragraphs = () => [...wrapper.querySelectorAll(':scope > p')];
   if (!editing) {
@@ -409,6 +412,12 @@ export default function decorateShowcase(section) {
   });
   // brochure button (not in Universal Editor)
   const closing = section.querySelector(':scope > .spec-table-wrapper ~ .default-content-wrapper:last-child');
-  if (closing && !editing) decorateBrochure(closing, 'specs-brochure-links');
+  if (closing && !editing) {
+    decorateBrochure(closing, 'specs-brochure-links', 'spec-table');
+    closing.querySelectorAll('a[href]').forEach((a) => {
+      if (!a.dataset.cta) a.dataset.cta = linkCta(a, 'spec-table');
+      tagComponent(a, 'spec-table');
+    });
+  }
   wireReveal(section);
 }

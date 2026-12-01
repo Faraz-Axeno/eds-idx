@@ -16,6 +16,9 @@
  */
 
 import { loadCSS } from '../../scripts/aem.js';
+import {
+  isProductPage, setProduct, token, trackInteraction,
+} from '../../scripts/utils/datalayer.js';
 import snapRow from '../../scripts/utils/snap-row.js';
 
 // at most this many + points per item: further bullets are ignored
@@ -60,6 +63,28 @@ function normalizeCoordinate(value) {
  * only the first MAX_HOTSPOTS bullets are used (none is fine). Returned y is from the top, as
  * the stylesheet places it.
  */
+/**
+ * A visitor's pick: a Cover's colour or trim updates the product, then pushes colour-select or
+ * trim-select; any other showcase's item is a tab-select.
+ */
+function trackPick(block, items, from, to, event) {
+  if (from === to || !isProductPage() || !event?.isTrusted) return;
+  const name = (i) => items[i]?.tab.getAttribute('aria-label') || '';
+  let action = 'tab-select';
+  if (block.classList.contains('cover')) {
+    // set by interactive-showcase-cover.js from the View name
+    const trim = block.dataset.swatch === 'trim';
+    action = trim ? 'trim-select' : 'colour-select';
+    setProduct({ [trim ? 'interiorTrim' : 'exteriorColour']: token(name(to)) || 'not-set' });
+  }
+  trackInteraction(items[to].tab, action, {
+    value: name(to),
+    previousValue: from >= 0 ? name(from) : null,
+    index: to + 1,
+    total: items.length,
+  }, event);
+}
+
 function parseHotspots(cell) {
   if (!cell) return [];
   return [...cell.querySelectorAll('li')].slice(0, MAX_HOTSPOTS).map((li) => {
@@ -898,6 +923,7 @@ export default async function decorate(block) {
     const imagePicture = fieldPicture('media_image')
       || pictures.find((p) => p !== thumbPicture) || thumbPicture?.cloneNode(true);
     const title = clip(titleCell?.textContent || '', MAX_CHARS.itemTitle) || `Showcase item ${i + 1}`;
+    const tabSlug = token(title) || `item-${i + 1}`;
 
     // the item row becomes its panel (keeps the editor's item instrumentation)
     row.className = 'panel';
@@ -910,7 +936,7 @@ export default async function decorate(block) {
     if (img) trackRatio(figure, img);
     // each spot keeps its whole title and text (the editor writes them back when a + is moved);
     // they are shortened where they are shown
-    const spots = parseHotspots(hotCell).map((spot, n) => {
+    const spots = parseHotspots(hotCell).map((spot, n, all) => {
       [['title', MAX_CHARS.hotspotTitle], ['text', MAX_CHARS.hotspotText]].forEach(([key, max]) => {
         if (spot[key].length > max) {
           tooLong.push(`item ${i + 1}, + point ${n + 1}: its ${key === 'title' ? 'title' : 'description'} (${spot[key].length} of ${max} characters)`);
@@ -922,6 +948,14 @@ export default async function decorate(block) {
         'aria-expanded': 'false',
         'aria-controls': tooltip.id,
       });
+      // prefixed with the item so repeated part names stay distinct;
+      // a point with no title is the plain "Show details" point
+      btn.dataset.cta = spot.title
+        ? `interactive-showcase:${tabSlug}-${token(spot.title) || `point-${n + 1}`}:view`
+        : 'interactive-showcase:show-details:view';
+      btn.dataset.ctaPosition = String(n + 1);
+      btn.dataset.ctaText = clip(spot.title, MAX_CHARS.hotspotTitle) || 'Show details';
+      btn.dataset.ui = 'hotspot-open';
       btn.style.setProperty('--interactive-showcase-x', `${spot.x}%`);
       btn.style.setProperty('--interactive-showcase-y', `${spot.y}%`);
       // Cover hook: its + points open the Cover's detail panel instead of this tooltip
@@ -930,7 +964,12 @@ export default async function decorate(block) {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (openSpot === btn) closeTooltip({ animate: true });
-          else openTooltip(btn, spot);
+          else {
+            trackInteraction(btn, 'hotspot-open', {
+              value: spot.title || 'show-details', index: n + 1, total: all.length,
+            }, e);
+            openTooltip(btn, spot);
+          }
         });
       }
       figure.append(btn);
@@ -969,6 +1008,10 @@ export default async function decorate(block) {
     const tab = el('button', 'thumb', {
       type: 'button', role: 'tab', id: `${id}-tab-${i}`, 'aria-controls': row.id, 'aria-label': title,
     });
+    tab.dataset.cta = `interactive-showcase:${tabSlug}:filter`;
+    tab.dataset.ctaPosition = String(i + 1);
+    tab.dataset.ctaText = title;
+    tab.dataset.ui = 'select';
     if (thumbPicture) {
       if (editing) {
         // first in the row, as the thumbnail is first in the item's model
@@ -1094,20 +1137,31 @@ export default async function decorate(block) {
   document.fonts?.ready.then(counterSlack);
   window.addEventListener('resize', counterSlack);
 
+  const wrapIndex = (i) => (i + items.length) % items.length;
   items.forEach(({ tab }, i) => {
-    tab.addEventListener('click', () => select(i));
+    tab.addEventListener('click', (e) => {
+      trackPick(block, items, current, i, e);
+      select(i);
+    });
     tab.addEventListener('keydown', (e) => {
       const step = {
         ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1,
       }[e.key];
       if (step) {
         e.preventDefault();
+        trackPick(block, items, current, wrapIndex(current + step), e);
         select(current + step, true);
       }
     });
   });
 
-  tipClose.addEventListener('click', () => closeTooltip({ refocus: true, animate: true }));
+  tipClose.addEventListener('click', (e) => {
+    // (the Cover's detail panel tracks its own close)
+    if (openSpot) {
+      trackInteraction(openSpot, 'detail-close', { value: openSpot.dataset.ctaText }, e);
+    }
+    closeTooltip({ refocus: true, animate: true });
+  });
   window.addEventListener('resize', () => {
     if (openSpot) placeTooltip();
   });

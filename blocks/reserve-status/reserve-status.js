@@ -1,7 +1,7 @@
 /*
- * Reserve Status: the payment status page (/reserve/status), placed once. The payment
- * returns there with ?payment=success|pending|error&txnid=…; the block asks the payment API
- * about the transaction and shows the screen of the confirmed status (Reserved, Payment
+ * Reserve Status: the payment status page (/status), placed once. The payment
+ * returns there with ?payment=success|pending|failed&transactionId=JSW…; the block asks the
+ * booking API about the transaction and shows the screen of the confirmed status (Reserved, Payment
  * pending or Payment failed), whatever ?payment= says. It is the Reserve Flow's status screens
  * on their own: the rows are handed to reserve-flow.js in that block's shape, and
  * reserve-status.css brings in its styles.

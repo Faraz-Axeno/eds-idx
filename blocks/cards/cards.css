@@ -566,6 +566,13 @@ main > .section.cards-container:has(.cards.carousel) {
 
 /* stylelint-disable no-descending-specificity */
 
+/* room kept above the Combat cards for the site header while it shows (see below) */
+@property --cc-header-room {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
 body.combat .cards.carousel {
   /* card strip: one card wide, the side cards peeking in by --cc-peek */
   --cc-gutter: 20px;
@@ -574,10 +581,16 @@ body.combat .cards.carousel {
   --cc-gap: 10px;
 
   /* cards from --cc-top below the section's top to --cc-bottom above its foot;
-     the arrows sit --cc-nav-gap below the cards */
+     the arrows sit --cc-nav-gap below the cards. While the site header shows, the cards
+     start below it instead (--cc-start), a little shorter, the arrows staying put; they
+     slide back up as a Hide Header section tucks it away (header-tucked). The cards sit
+     ~17px above --cc-start (the brochure line is shorter than the 44px the margins count),
+     so this keeps them 12px clear of the header */
   --cc-top: 96px;
   --cc-bottom: 148px;
-  --cc-card-h: calc(100svh - var(--cc-top) - var(--cc-bottom));
+  --cc-header-room: calc(var(--nav-space, 0px) + 30px);
+  --cc-start: max(var(--cc-top), var(--cc-header-room));
+  --cc-card-h: calc(100svh - var(--cc-start) - var(--cc-bottom));
   --cc-nav-gap: 28px;
   --cc-nav-h: 48px;
   --cc-nav-inset: var(--cc-gutter);
@@ -615,17 +628,39 @@ body.combat .cards.carousel {
     --cc-nav-gap: 34px;
   }
 
+  /* phones and small tablets: the brochure line under the arrows stays above the floater */
+  @media (width < 768px) {
+    --cc-bottom: max(148px, var(--cc-nav-gap) + var(--cc-nav-h) + 44px + var(--floater-space, 0px) + 12px);
+  }
+
+  /* tablets: too narrow for the floater to sit between the brochure and the arrows, so the
+     arrows' row stays above it */
+  @media (768px <= width < 1200px) {
+    --cc-bottom: max(128px, var(--cc-nav-gap) + var(--cc-nav-h) + var(--floater-space, 0px) + 12px);
+  }
+
   &.is-rushing {
     --carousel-move: 0.45s;
   }
+
+  /* as the header's own slide (header-hide.css) */
+  transition: --cc-header-room 0.5s cubic-bezier(0.215, 0.61, 0.355, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+body.combat.header-tucked .cards.carousel {
+  --cc-header-room: 0px;
 }
 
 /* The section centres its content below its top padding (--nav-space, see
-   the carousel section rule above); these margins put the cards --cc-top
+   the carousel section rule above); these margins put the cards --cc-start
    below the section's top whatever that padding is, with the brochure link
    (44px) counted in */
 body.combat .cards.carousel:not(.is-static) {
-  margin-top: calc(var(--cc-top) - var(--cc-bottom) + var(--cc-nav-gap) + var(--cc-nav-h)
+  margin-top: calc(var(--cc-start) - var(--cc-bottom) + var(--cc-nav-gap) + var(--cc-nav-h)
     - var(--cc-overlap) + 44px - var(--nav-space, 0px));
   margin-bottom: calc(-1 * var(--cc-overlap));
 }
@@ -695,10 +730,12 @@ body.combat .cards.carousel .card-image {
   background-color: #1e1e1e;
   line-height: 0;
 
+  /* 1px past the clipped box on each side: while a card slides (fractional px) the GPU can draw
+     the photo and its box apart, and the dark backing showed through as a flickering line (Edge) */
   p,
   picture {
     position: absolute;
-    inset: 0;
+    inset: -1px;
     margin: 0;
   }
 }
@@ -767,7 +804,7 @@ body.combat .cards.carousel .carousel-track .card.is-active .card-body {
 }
 
 /* the tag: white caps on a black chip, as the prototype's .feat-card__tag */
-body.combat .cards.carousel .card-body > p:has(+ h2, + h3) {
+body.combat .cards.carousel .card-body .cc-tag {
   align-self: flex-start;
   margin: 0;
   padding: 6px 10px 5px;
@@ -805,7 +842,7 @@ body.combat .cards.carousel .card-body :is(h2, h3) {
   }
 }
 
-body.combat .cards.carousel .card-body :is(h2, h3) + p:not(:has(> a:only-child)) {
+body.combat .cards.carousel .card-body .cc-copy {
   max-width: 340px;
   margin: 10px 0 0;
   font-size: 14px;
@@ -821,7 +858,8 @@ body.combat .cards.carousel .card-body :is(h2, h3) + p:not(:has(> a:only-child))
 }
 
 /* call to action: a small outline button at the foot of the copy */
-body.combat .cards.carousel .card-body > p:has(> a:only-child) {
+body.combat .cards.carousel .card-body > p:has(> a:only-child),
+body.combat .cards.carousel .card-body .prosemirror-editor p:has(> a:only-child) {
   align-self: flex-start;
   margin: 16px 0 0;
 
@@ -830,7 +868,8 @@ body.combat .cards.carousel .card-body > p:has(> a:only-child) {
   }
 }
 
-body.combat .cards.carousel .card-body > p > a:only-child:any-link {
+body.combat .cards.carousel .card-body > p > a:only-child:any-link,
+body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:any-link {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -852,13 +891,15 @@ body.combat .cards.carousel .card-body > p > a:only-child:any-link {
   transition: background-color 0.25s, color 0.25s;
 }
 
-body.combat .cards.carousel .card-body > p > a:only-child:hover {
+body.combat .cards.carousel .card-body > p > a:only-child:hover,
+body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:hover {
   background-color: rgb(0 0 0 / 6%);
   color: #111;
   text-decoration: none;
 }
 
-body.combat .cards.carousel .card-body > p > a:only-child:focus-visible {
+body.combat .cards.carousel .card-body > p > a:only-child:focus-visible,
+body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:focus-visible {
   outline: 2px solid currentcolor;
   outline-offset: 2px;
 }
@@ -870,7 +911,7 @@ body.combat .cards.carousel .card-body > p > a:only-child:focus-visible {
     padding: 14px 12px 12px;
   }
 
-  body.combat .cards.carousel .card-body > p:has(+ h2, + h3) {
+  body.combat .cards.carousel .card-body .cc-tag {
     padding: 5px 8px 4px;
     font-size: 11px;
   }
@@ -880,17 +921,19 @@ body.combat .cards.carousel .card-body > p > a:only-child:focus-visible {
     font-size: 19px;
   }
 
-  body.combat .cards.carousel .card-body :is(h2, h3) + p:not(:has(> a:only-child)) {
+  body.combat .cards.carousel .card-body .cc-copy {
     margin-top: 8px;
     font-size: 13px;
     line-height: 1.4;
   }
 
-  body.combat .cards.carousel .card-body > p:has(> a:only-child) {
+  body.combat .cards.carousel .card-body > p:has(> a:only-child),
+  body.combat .cards.carousel .card-body .prosemirror-editor p:has(> a:only-child) {
     margin-top: 12px;
   }
 
-  body.combat .cards.carousel .card-body > p > a:only-child:any-link {
+  body.combat .cards.carousel .card-body > p > a:only-child:any-link,
+  body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:any-link {
     height: 36px;
     padding: 0 18px;
     font-size: 11px;
@@ -908,16 +951,18 @@ body.combat .cards.carousel .card-body > p > a:only-child:focus-visible {
     font-size: 17px;
   }
 
-  body.combat .cards.carousel .card-body :is(h2, h3) + p:not(:has(> a:only-child)) {
+  body.combat .cards.carousel .card-body .cc-copy {
     margin-top: 6px;
     font-size: 12px;
   }
 
-  body.combat .cards.carousel .card-body > p:has(> a:only-child) {
+  body.combat .cards.carousel .card-body > p:has(> a:only-child),
+  body.combat .cards.carousel .card-body .prosemirror-editor p:has(> a:only-child) {
     margin-top: 10px;
   }
 
-  body.combat .cards.carousel .card-body > p > a:only-child:any-link {
+  body.combat .cards.carousel .card-body > p > a:only-child:any-link,
+  body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:any-link {
     height: 34px;
   }
 }

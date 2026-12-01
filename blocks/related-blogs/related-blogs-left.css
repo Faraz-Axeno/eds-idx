@@ -31,7 +31,8 @@ main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-c
 }
 
 /* eyebrow ("From the newsroom") */
-main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper > p {
+main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper > p,
+main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper .prosemirror-editor p {
   margin: 0;
   font-family: var(--font-family-base);
   font-weight: var(--font-weight-medium);
@@ -216,7 +217,8 @@ main .related-blogs.left a.related-blogs-view-all.button:any-link:focus-visible 
     padding-bottom: 0;
   }
 
-  main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper > p {
+  main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper > p,
+  main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper .prosemirror-editor p {
     font-size: calc(12 * var(--rbn-p));
     font-weight: var(--font-weight-regular);
     line-height: 1.33;
@@ -279,19 +281,14 @@ main .related-blogs.left a.related-blogs-view-all.button:any-link:focus-visible 
     }
   }
 
-  @supports (container-type: size) {
-    main:has(.hero.dealer) .related-blogs.left .related-blogs-cards {
-      container-type: size;
-    }
+  /* dealer pages: the photo takes the height left, up to 324 (no 100cqh: in a No Snap section
+     the row's container height came out 0, hiding the photos) */
+  main:has(.hero.dealer) .related-blogs.left .related-blogs-card {
+    flex-basis: calc(300 * var(--rbn-p));
+  }
 
-    main:has(.hero.dealer) .related-blogs.left .related-blogs-card {
-      flex-basis: calc(300 * var(--rbn-p));
-    }
-
-    main:has(.hero.dealer) .related-blogs.left .related-blogs-card-media {
-      flex: none;
-      height: min(calc(324 * var(--rbn-p)), 100cqh - 158.8 * var(--rbn-p));
-    }
+  main:has(.hero.dealer) .related-blogs.left .related-blogs-card-media {
+    max-height: calc(324 * var(--rbn-p));
   }
 
   .related-blogs.left .related-blogs-card-link:focus-visible {
@@ -373,7 +370,8 @@ main .related-blogs.left a.related-blogs-view-all.button:any-link:focus-visible 
   /* this build of New Science sets its text lower in the line than the source's: the
      eyebrow, heading, button label and card titles are lifted back onto the source's baselines
      (1.3, 2.7, 3.6 and 2.4 of --rbn-u), the boxes and the head's height unchanged */
-  main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper > p {
+  main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper > p,
+  main > .section:has(> .related-blogs-wrapper > .related-blogs.left) > .default-content-wrapper .prosemirror-editor p {
     margin-top: calc(-1.3 * var(--rbn-u));
     font-size: max(11px, calc(12 * var(--rbn-u)));
   }

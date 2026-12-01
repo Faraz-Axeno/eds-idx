@@ -1,11 +1,18 @@
 // Dealer Locator: State → City → Pincode finder with paged dealer cards.
 
 import { fetchPlaceholders } from '../../scripts/utils/common.js';
+import createPagination from '../../scripts/utils/pagination.js';
+import { PAGE_PARAM, hasPageParam, writePageParam } from '../../scripts/utils/page-param.js';
 import {
-  getCities, getDealers, getPincodes, getStates, keyOf,
+  getCities, getDealerPages, getDealers, getPincodes, getStates, keyOf,
 } from './dealer-data.js';
 
-const DEFAULT_PAGE_SIZE = 4;
+const DEFAULT_PAGE_SIZE = 6;
+// the API's dealer type codes in words (placeholders dealerLocatorType{code} override them)
+const DEALER_TYPES = {
+  '1S2S': 'Sales & Service',
+  '3S': 'Sales, Service & Spare Parts',
+};
 const PARAMS = ['state', 'city', 'pincode'];
 const RESULTS_ID = 'dealer-results';
 
@@ -15,10 +22,6 @@ const ICONS = {
   pin: '<path d="M8 14.5s-4.5-4.1-4.5-7.5a4.5 4.5 0 0 1 9 0c0 3.4-4.5 7.5-4.5 7.5Z"/><circle cx="8" cy="7" r="1.6"/>',
   clock: '<circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/>',
   phone: '<path d="M5.6 2.5 3.4 2.8c-.5.1-.9.5-.9 1 .2 5.3 4.4 9.5 9.7 9.7.5 0 .9-.4 1-.9l.3-2.2-2.8-1.2-1.3 1.3a7.6 7.6 0 0 1-3.6-3.6L7 5.6 5.6 2.5Z"/>',
-  navigate: '<path d="M13.5 2.5 2.5 7l4.6 1.9L9 13.5l4.5-11Z"/>',
-  prev: '<path d="M10 3.5 5.5 8l4.5 4.5"/>',
-  next: '<path d="M6 3.5 10.5 8 6 12.5"/>',
-  filter: '<path d="M2.5 4h11M2.5 8h11M2.5 12h11"/><circle cx="5.5" cy="4" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="7" cy="12" r="1.2"/>',
 };
 
 /** Creates an element. */
@@ -78,13 +81,6 @@ function topLine(text) {
   return el('div', { class: 'dl-rule' }, el('span', { text: left }), el('span', { text: rest.join(' | ') }));
 }
 
-/** "a — b — c" as the note under the filters, its parts set apart by short rules. */
-function noteLine(text) {
-  if (!text) return null;
-  const parts = text.split(/\s+[—–]\s+/).map((part) => part.trim()).filter(Boolean);
-  return el('p', { class: 'dl-note' }, icon('filter'), ...parts.map((part) => el('span', { text: part })));
-}
-
 /** The line under the results: text left, link right. */
 function closingLine(cell) {
   plainLinks(cell);
@@ -99,21 +95,18 @@ function closingLine(cell) {
   return el('div', { class: 'dl-closing' }, el('span', { text }), link);
 }
 
+/** A dealer type code ("1S+2S") in words, else the code itself. */
+function typeLabel(type, ph) {
+  const code = type.replace(/[^a-z0-9]/gi, '').toUpperCase();
+  return ph(`dealerLocatorType${code}`, DEALER_TYPES[code] || type);
+}
+
 /** One dealer card. */
 function card(dealer, number, ph) {
   const directionsLabel = fill(ph('dealerLocatorDirectionsTo', 'Directions to {0}'), dealer.name);
   const name = dealer.website
     ? el('a', { href: dealer.website, target: '_blank', rel: 'noopener' }, dealer.name)
     : dealer.name;
-  const go = dealer.directions && el('a', {
-    class: 'dl-card-go',
-    href: dealer.directions,
-    target: '_blank',
-    rel: 'noopener',
-    // mouse-only duplicate of Get directions
-    tabindex: '-1',
-    'aria-hidden': 'true',
-  }, icon('navigate'));
   const address = (dealer.street || dealer.area) && el(
     'p',
     { class: 'dl-card-line dl-card-address' },
@@ -129,6 +122,12 @@ function card(dealer, number, ph) {
     rel: 'noopener',
     'aria-label': directionsLabel,
   }, ph('dealerLocatorDirections', 'Get directions'), icon('upRight'));
+  // the dealer's sub-page on this site, when there is one
+  const website = dealer.page && el('a', {
+    class: 'dl-card-website',
+    href: dealer.page,
+    'aria-label': fill(ph('dealerLocatorWebsiteOf', '{0} website'), dealer.name),
+  }, ph('dealerLocatorWebsite', 'Website'), icon('upRight'));
   return el(
     'li',
     { class: 'dl-card' },
@@ -136,32 +135,24 @@ function card(dealer, number, ph) {
       'div',
       { class: 'dl-card-top' },
       el('p', { class: 'dl-card-number', text: `${pad(number)} / ${ph('dealerLocatorDealer', 'Dealer')}` }),
-      go,
     ),
-    // dealer type ("3S") via placeholder; an empty line keeps names aligned
+    // dealer type in words (typeLabel); an empty line keeps names aligned
     el('p', {
       class: 'dl-card-type',
-      text: dealer.type ? ph(`dealerLocatorType${dealer.type.replace(/[^a-z0-9]/gi, '')}`, dealer.type) : '\u00a0',
+      text: dealer.type ? typeLabel(dealer.type, ph) : '\u00a0',
       'aria-hidden': dealer.type ? null : 'true',
     }),
     el('h3', { class: 'dl-card-name' }, name),
     address,
     hours,
-    (phone || directions) ? el('div', { class: 'dl-card-foot' }, phone || el('span'), directions) : null,
+    (website || phone || directions) ? el('div', { class: 'dl-card-foot' }, website || phone || el('span'), directions) : null,
   );
-}
-
-/** Page numbers to show, gaps as null. */
-function pageList(count, current) {
-  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
-  const keep = new Set([1, count, current - 1, current, current + 1]);
-  const pages = [...keep].filter((p) => p >= 1 && p <= count).sort((a, b) => a - b);
-  return pages.flatMap((p, i) => (i && p - pages[i - 1] > 1 ? [null, p] : [p]));
 }
 
 export default async function decorate(block) {
   const rows = [...block.children];
-  const [ruleRow, finderRow, noteRow, resultsRow, closingRow, sizeRow] = rows;
+  // the third row (the old Finder Note) is no longer shown
+  const [ruleRow, finderRow, , resultsRow, closingRow, sizeRow] = rows;
   const placeholders = await fetchPlaceholders();
   const ph = (key, fallback) => placeholders[key] || fallback;
   const pageSize = Math.max(1, parseInt(cellOf(sizeRow)?.textContent, 10) || DEFAULT_PAGE_SIZE);
@@ -214,7 +205,6 @@ export default async function decorate(block) {
     topLine(cellOf(ruleRow)?.textContent.trim()),
     finderHead,
     form,
-    noteLine(cellOf(noteRow)?.textContent.trim()),
   );
 
   // ----- the results -----
@@ -232,8 +222,42 @@ export default async function decorate(block) {
   const status = el('p', { class: 'dl-status', role: 'status', 'aria-live': 'polite' });
   const list = el('ul', { class: 'dl-list', 'aria-busy': 'true' });
   const message = el('div', { class: 'dl-message', hidden: true });
-  const showing = el('p', { class: 'dl-showing' });
-  const pager = el('nav', { class: 'dl-pager', 'aria-label': ph('dealerLocatorPages', 'Dealer list pages') });
+
+  // ----- behaviour -----
+  let matches = [];
+  let page = 1;
+
+  /** The cards of the page showing. */
+  function renderCards() {
+    const start = (page - 1) * pageSize;
+    list.replaceChildren(...matches.slice(start, start + pageSize)
+      .map((dealer, i) => card(dealer, start + i + 1, ph)));
+  }
+
+  // pages: the shared pagination (scripts/utils/pagination.js), keeping ?page= in the address
+  const pagination = await createPagination({
+    pageSize,
+    scrollTarget: resultsHead,
+    onPageChange: (to) => {
+      page = to;
+      renderCards();
+    },
+    labels: {
+      nav: ph('dealerLocatorPages', 'Dealer listing pages'),
+      previous: ph('dealerLocatorPrevious', 'Previous'),
+      next: ph('dealerLocatorNext', 'Next'),
+      previousPage: ph('dealerLocatorPreviousPage', 'Previous page'),
+      nextPage: ph('dealerLocatorNextPage', 'Next page'),
+      page: ph('dealerLocatorPageLabel', 'Page {page}'),
+      gap: ph('dealerLocatorJumpLabel', 'Jump to a page'),
+      showing: ph('dealerLocatorShowing', 'Showing {start}–{end} of {total} dealer listings'),
+      showingAll: ph('dealerLocatorShowingAll', 'Showing all {total} dealer listings'),
+      showingOne: ph('dealerLocatorShowingOne', 'Showing {total} dealer listing'),
+      goTo: ph('dealerLocatorGoTo', 'Go to page'),
+      go: ph('dealerLocatorGo', 'Go'),
+      error: ph('dealerLocatorPageError', 'Enter a page from 1 to {pages}'),
+    },
+  });
   // the first locator on a page takes the #dealer-results id
   const resultsPanel = el(
     'div',
@@ -242,7 +266,7 @@ export default async function decorate(block) {
     status,
     list,
     message,
-    el('div', { class: 'dl-pagination' }, showing, pager),
+    pagination.element,
     closingLine(cellOf(closingRow)),
   );
 
@@ -251,9 +275,6 @@ export default async function decorate(block) {
 
   block.replaceChildren(finderPanel, resultsPanel);
 
-  // ----- behaviour -----
-  let matches = [];
-  let page = 1;
   const skeleton = () => Array.from({ length: pageSize }, () => el('li', { class: 'dl-card dl-card-loading', 'aria-hidden': 'true' }));
 
   const setOptions = (name, options) => {
@@ -292,6 +313,7 @@ export default async function decorate(block) {
   const refreshCities = () => refresh('city', () => getCities(selects.state.value));
   const refreshPincodes = () => refresh('pincode', () => getPincodes(selects.state.value, selects.city.value));
 
+  // a choice fills the next dropdown; the results update on Find Dealers
   selects.state.addEventListener('change', () => {
     refreshCities();
     refresh('pincode', async () => []);
@@ -303,22 +325,20 @@ export default async function decorate(block) {
     resultsHead.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
   };
 
-  function renderPage({ scroll = false } = {}) {
+  /**
+   * The results of a search: the count, the cards and the pages.
+   * @param {*} [requestedPage] the page to show (clamped; a value from the address), else 1
+   */
+  function renderResults(requestedPage = 1, { scroll = false } = {}) {
     const total = matches.length;
-    const pages = Math.max(1, Math.ceil(total / pageSize));
-    page = Math.min(Math.max(1, page), pages);
-    const start = (page - 1) * pageSize;
-    const shown = matches.slice(start, start + pageSize);
-
     countNumber.textContent = pad(total);
     list.setAttribute('aria-busy', 'false');
-    list.replaceChildren(...shown.map((dealer, i) => card(dealer, start + i + 1, ph)));
     list.hidden = !total;
 
     message.hidden = !!total;
     if (!total) {
-      const reset = el('button', { type: 'button', class: 'button secondary dl-reset', text: ph('dealerLocatorReset', 'Reset filters') });
-      reset.addEventListener('click', () => {
+      const clear = el('button', { type: 'button', class: 'button secondary dl-reset', text: ph('dealerLocatorReset', 'Clear filters') });
+      clear.addEventListener('click', () => {
         choose('state', '');
         refresh('city', async () => []);
         refresh('pincode', async () => []);
@@ -327,51 +347,20 @@ export default async function decorate(block) {
       });
       message.replaceChildren(
         el('p', { class: 'dl-message-title', text: ph('dealerLocatorEmpty', 'No dealers found') }),
-        el('p', { text: ph('dealerLocatorEmptyText', 'Try another city or pincode, or reset the filters to see the whole network.') }),
-        reset,
+        el('p', { text: ph('dealerLocatorEmptyText', 'Try a different city or PIN code.') }),
+        clear,
       );
     }
 
-    showing.textContent = total
-      ? fill(ph('dealerLocatorShowing', 'Showing {0}–{1} of {2} dealer listings'), start + 1, start + shown.length, total)
-      : '';
-
-    // Previous, the page numbers, Next
-    pager.replaceChildren();
-    pager.hidden = pages < 2;
-    if (pages > 1) {
-      const go = (to) => {
-        page = to;
-        renderPage({ scroll: true });
-      };
-      const step = (to, label, iconName, after) => {
-        const button = el('button', { type: 'button', class: `dl-page dl-page-${iconName}`, disabled: to < 1 || to > pages });
-        const text = el('span', { text: label });
-        button.append(...(after ? [text, icon(iconName)] : [icon(iconName), text]));
-        button.addEventListener('click', () => go(to));
-        return button;
-      };
-      pager.append(step(page - 1, ph('dealerLocatorPrevious', 'Previous'), 'prev', false));
-      pageList(pages, page).forEach((p) => {
-        if (p === null) {
-          pager.append(el('span', { class: 'dl-page-gap', 'aria-hidden': 'true', text: '…' }));
-          return;
-        }
-        const button = el('button', {
-          type: 'button',
-          class: 'dl-page dl-page-number',
-          'aria-label': fill(ph('dealerLocatorPageLabel', 'Page {0}'), p),
-          'aria-current': p === page ? 'page' : null,
-          text: pad(p),
-        });
-        button.addEventListener('click', () => go(p));
-        pager.append(button);
-      });
-      pager.append(step(page + 1, ph('dealerLocatorNext', 'Next'), 'next', true));
-    }
+    pagination.update({ totalItems: total, currentPage: requestedPage });
+    page = pagination.page;
+    renderCards();
+    // a page from the address that had to be clamped (0, text, past the end) is corrected there
+    const asked = new URLSearchParams(window.location.search).get(PAGE_PARAM);
+    if (hasPageParam() && asked !== String(page)) writePageParam(page, { replace: true });
 
     status.textContent = total
-      ? fill(ph('dealerLocatorFound', '{0} dealers found. {1}'), total, showing.textContent)
+      ? fill(ph('dealerLocatorFoundCount', '{0} dealers found'), total)
       : ph('dealerLocatorEmpty', 'No dealers found');
     if (scroll) scrollToResults();
   }
@@ -381,8 +370,7 @@ export default async function decorate(block) {
     list.hidden = true;
     list.setAttribute('aria-busy', 'false');
     countNumber.textContent = '00';
-    showing.textContent = '';
-    pager.hidden = true;
+    pagination.update({ totalItems: 0 });
     const button = el('button', { type: 'button', class: 'button secondary dl-retry', text: ph('dealerLocatorRetry', 'Try again') });
     button.addEventListener('click', retry);
     message.replaceChildren(
@@ -396,19 +384,21 @@ export default async function decorate(block) {
 
   const currentSearch = () => Object.fromEntries(PARAMS.map((name) => [name, selects[name].value]));
 
-  // the address keeps the search, so a shared link or Back shows the same results
+  // the address keeps the search, so a shared link or Back shows the same results; a new
+  // search starts on page 1, so its page goes
   function writeUrl(values) {
     const url = new URL(window.location.href);
     PARAMS.forEach((name) => {
       if (values[name]) url.searchParams.set(name, values[name]);
       else url.searchParams.delete(name);
     });
+    url.searchParams.delete(PAGE_PARAM);
     if (url.href !== window.location.href) window.history.pushState({ dealerLocator: true }, '', url);
   }
 
   // run a search against the API; the latest search wins
   let searchTicket = 0;
-  async function apply(values, { scroll = false, fresh = false } = {}) {
+  async function apply(values, { scroll = false, fresh = false, page: requestedPage = 1 } = {}) {
     searchTicket += 1;
     const ticket = searchTicket;
     message.hidden = true;
@@ -417,23 +407,29 @@ export default async function decorate(block) {
     list.replaceChildren(...skeleton());
     submit.disabled = true;
     try {
-      const dealers = await getDealers(values, { fresh });
+      const [dealers, pages] = await Promise.all([getDealers(values, { fresh }), getDealerPages()]);
       if (ticket !== searchTicket) return;
+      dealers.forEach((dealer) => { dealer.page = pages.get(keyOf(dealer.id)) || ''; });
       matches = dealers;
-      page = 1;
-      renderPage({ scroll });
-    } catch {
+      renderResults(requestedPage, { scroll });
+    } catch (error) {
       if (ticket !== searchTicket) return;
-      showError(() => apply(values, { scroll, fresh: true }));
+      // "No dealers found" is an empty result, not a failed search
+      if (error?.notFound) {
+        matches = [];
+        renderResults(requestedPage, { scroll });
+        return;
+      }
+      showError(() => apply(values, { scroll, fresh: true, page: requestedPage }));
     } finally {
       if (ticket === searchTicket) submit.disabled = selects.state.disabled;
     }
   }
 
-  function search() {
+  function search({ scroll = true } = {}) {
     const values = currentSearch();
     writeUrl(values);
-    apply(values, { scroll: true });
+    apply(values, { scroll });
   }
 
   // the search from the address: each value one of the API's options, else ignored
@@ -452,7 +448,8 @@ export default async function decorate(block) {
     } else {
       await refresh('pincode', async () => []);
     }
-    return apply(currentSearch());
+    // the page too (clamped once the results are in): refresh, Back and shared links
+    return apply(currentSearch(), { page: params.get(PAGE_PARAM) ?? 1 });
   }
 
   form.addEventListener('submit', (event) => {

@@ -12,6 +12,9 @@
  */
 
 import { loadBlock } from '../../scripts/aem.js';
+import {
+  linkCta, token, trackInteraction,
+} from '../../scripts/utils/datalayer.js';
 
 // the prototype's phone layout (no zoom, the swatches in a row above the button)
 const WIDE = '(width >= 600px)';
@@ -148,8 +151,15 @@ async function buildSwitch(block, section) {
     const text = el('span');
     text.textContent = labels[i] || `View ${i + 1}`;
     btn.append(text);
-    btn.addEventListener('click', () => {
+    btn.dataset.ui = 'view-switch';
+    btn.addEventListener('click', (e) => {
       if (btn.getAttribute('aria-pressed') === 'true') return;
+      trackInteraction(block, 'view-switch', {
+        value: text.textContent,
+        previousValue: labels[own] || `View ${own + 1}`,
+        index: i + 1,
+        total: run.length,
+      }, e);
       // the thumb slides across as the page moves on
       show(i);
       goToSection(block, target);
@@ -254,7 +264,21 @@ async function buildTabs(block, section) {
     const text = el('span');
     text.textContent = labels[i] || `View ${i + 1}`;
     tab.append(text);
-    tab.addEventListener('click', () => state.activate(i));
+    tab.dataset.cta = `interactive-showcase:${token(text.textContent) || `view-${i + 1}`}:filter`;
+    tab.dataset.ctaPosition = String(i + 1);
+    tab.dataset.ctaText = text.textContent;
+    tab.dataset.ui = 'view-switch';
+    const trackSwitch = (to, e) => {
+      if (to === state.index) return;
+      const name = (n) => labels[n] || `View ${n + 1}`;
+      trackInteraction(block, 'view-switch', {
+        value: name(to), previousValue: name(state.index), index: to + 1, total: layers.length,
+      }, e);
+    };
+    tab.addEventListener('click', (e) => {
+      trackSwitch(i, e);
+      state.activate(i);
+    });
     tab.addEventListener('keydown', (e) => {
       const to = {
         ArrowRight: (i + 1) % layers.length,
@@ -264,6 +288,7 @@ async function buildTabs(block, section) {
       }[e.key];
       if (to === undefined) return;
       e.preventDefault();
+      trackSwitch(to, e);
       state.activate(to);
       layers[to].querySelector('.cover-switch [aria-selected="true"]')?.focus();
     });
@@ -316,6 +341,8 @@ export default function decorateCover(block, {
     section.id = slug(label);
   }
   if (label) block.dataset.viewLabel = label;
+  // a View named Interior or Trim has trim swatches, any other has colours
+  block.dataset.swatch = /interior|trim/i.test(label) ? 'trim' : 'colour';
 
   // the image layers: clipped, positioned and never scrolling themselves, so the section snap
   // must not take them for an overlay that keeps the wheel (it would stop the page here)
@@ -347,13 +374,13 @@ export default function decorateCover(block, {
   block.classList.toggle('no-cta', !link);
   if (link) {
     link.className = 'cover-button';
+    if (!link.dataset.cta) link.dataset.cta = linkCta(link, 'interactive-showcase');
     cta = el('div', 'cover-cta');
     cta.append(link);
     block.append(cta);
   }
 
   let current = Math.max(0, items.findIndex(({ tab }) => tab.getAttribute('aria-selected') === 'true'));
-
   /* ---- swatches: crossfade, hover preview and name label ---- */
   const swatchLabel = el('span', 'swatch-label', { 'aria-hidden': 'true' });
   block.append(swatchLabel);
@@ -549,26 +576,49 @@ export default function decorateCover(block, {
     }, window.matchMedia(CALM).matches ? 0 : CLOSE_MS);
   };
 
+  // detail-next / detail-close name the card being left or closed
+  const spotTitle = (item, n) => items[item].spots[n]?.spot.title || 'show-details';
+  const trackDetail = (action, e) => {
+    if (!open) return;
+    const { item, n } = open;
+    trackInteraction(block, action, {
+      value: spotTitle(item, n), index: n + 1, total: items[item].spots.length,
+    }, e);
+  };
+  next.dataset.ui = 'detail-next';
+  tipClose.dataset.ui = 'detail-close';
   items.forEach(({ spots }, item) => {
     spots.forEach(({ btn }, n) => {
       btn.style.setProperty('--cover-spot-index', n);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (!open || open.item !== item || open.n !== n) {
+          trackInteraction(btn, 'hotspot-open', {
+            value: spotTitle(item, n), index: n + 1, total: spots.length,
+          }, e);
+        }
         openDetail(item, n);
       });
     });
   });
-  next.addEventListener('click', () => {
+  next.addEventListener('click', (e) => {
     if (!open) return;
+    trackDetail('detail-next', e);
     const { item, n } = open;
     openDetail(item, (n + 1) % items[item].spots.length);
   });
-  tipClose.addEventListener('click', () => closeDetail({ refocus: true }));
+  tipClose.addEventListener('click', (e) => {
+    trackDetail('detail-close', e);
+    closeDetail({ refocus: true });
+  });
   block.addEventListener('click', (e) => {
     if (open && !tooltip.contains(e.target) && !e.target.closest('.hotspot')) closeDetail();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && open) closeDetail({ refocus: true });
+    if (e.key === 'Escape' && open) {
+      trackDetail('detail-close', e);
+      closeDetail({ refocus: true });
+    }
   });
   window.addEventListener('resize', () => {
     if (!open) return;

@@ -72,7 +72,39 @@ export const BLOCK_TYPES = {
   header: 'nav',
   footer: 'nav',
   'promo-footer': 'nav',
+  floater: 'nav',
+  'interactive-showcase': 'showcase',
+  'article-carousel': 'carousel',
+  'featured-blogs': 'carousel',
+  cards: 'cards',
+  tabs: 'tabs',
+  events: 'events',
+  accordion: 'accordion',
+  'article-info': 'article',
+  modal: 'modal',
+  'spec-table': 'spec-table',
+  table: 'table',
+  video: 'media',
 };
+
+/* ---- Product pages: pagetype metadata "pdp" ---- */
+
+let productPage;
+
+export function isProductPage() {
+  if (productPage === undefined) {
+    const type = document.querySelector('meta[name="pagetype"]')?.content;
+    productPage = type?.trim().toLowerCase() === 'pdp';
+  }
+  return productPage;
+}
+
+/** The product values every push after pageView carries; a colour or trim pick updates them. */
+export const pdpProduct = { model: 'not-set', exteriorColour: 'not-set', interiorTrim: 'not-set' };
+
+export function setProduct(changes) {
+  Object.assign(pdpProduct, changes);
+}
 
 /**
  * Build the component object from the DOM rather than hardcoding. Matches a
@@ -82,61 +114,132 @@ export const BLOCK_TYPES = {
  * never the "block" class itself, which would wrongly pull it into EDS's
  * block-decoration/loading pipeline.
  * @param {Element} el an element inside the block
+ * @param {boolean} [byItem] report a repeated item's own position (default) or the section's
  * @returns {object|undefined}
  */
-export function componentOf(el) {
+export function componentOf(el, byItem = true) {
   const block = el.closest('.block, [data-component-name]');
   if (!block) return undefined;
   // Repeated items inside one block (social tiles, footer links) set their own
   // 1-based data-cta-position; the section index alone can't tell them apart.
-  const itemPosition = el.closest('[data-cta-position]')?.dataset.ctaPosition;
+  const itemPosition = byItem && el.closest('[data-cta-position]')?.dataset.ctaPosition;
   const heading = block.querySelector('h1, h2, h3, h4, h5, h6');
   return {
     name: block.dataset.componentName || block.dataset.blockName || block.classList[0] || null,
     type: block.dataset.componentType || block.dataset.blockType || 'content',
     variant: block.dataset.variant || 'default',
-    title: (heading && token(heading.textContent)) || null,
+    title: block.dataset.componentTitle || (heading && token(heading.textContent)) || null,
     position: Number(itemPosition || block.closest('.section')?.dataset.sectionIndex) || null,
   };
 }
 
 /**
- * Fallback CTA identities for elements with no authoring path to override
- * them — the hero/footer/promo-footer CTAs are authored as plain richtext
- * links (see blocks/hero/_hero.json), with no field for a tracking identity,
- * so these are effectively always applied, not just a last resort. Single
- * source of truth so a value only needs to change in one place.
+ * Gives a link in a section's default content (outside any block) the component
+ * componentOf() would otherwise not find; the title is the section heading.
  */
-export const DEFAULT_CTA = {
-  heroRegister: 'teaser-hero:brand-launch:notify-me',
-  footerRegister: 'teaser-footer:brand-launch:notify-me',
-};
+export function tagComponent(el, name) {
+  if (!el || el.closest('.block, [data-component-name]')) return;
+  el.dataset.componentName = name;
+  el.dataset.componentType = BLOCK_TYPES[name] || 'content';
+  const heading = el.closest('.section')?.querySelector('h1, h2, h3');
+  const title = token(heading?.textContent);
+  if (title) el.dataset.componentTitle = title;
+}
 
-/** teaser-footer:<platform>:follow — shared by footer.js and promo-footer.js. */
-export function socialCta(platform) {
-  return `teaser-footer:${token(platform) || 'not-set'}:follow`;
+/** id the register-form block gives its form; a link to `#register` is a Register Interest link. */
+export const REGISTER_ID = 'register';
+
+/** True when the link's href hash equals REGISTER_ID, whatever the path or label. */
+function isRegisterLink(el) {
+  const href = el?.getAttribute?.('href');
+  if (!href || !href.includes('#')) return false;
+  try {
+    return new URL(href, window.location.href).hash === `#${REGISTER_ID}`;
+  } catch {
+    return false;
+  }
+}
+
+export const FILE_RE = /\.(pdf|zip|docx?|xlsx?|pptx?|csv)$/i;
+const SOCIAL_HOSTS = ['facebook.com', 'instagram.com', 'linkedin.com', 'twitter.com', 'x.com',
+  'youtube.com', 'youtu.be', 'threads.net', 't.me', 'pinterest.com'];
+
+const hostIn = (host, list) => list.some((d) => host === d || host.endsWith(`.${d}`));
+
+function isMapUrl(url) {
+  const { hostname, pathname } = url;
+  return /(^|\.)maps\./.test(hostname)
+    || hostIn(hostname, ['maps.app.goo.gl', 'openstreetmap.org'])
+    || (/(^|\.)(google\.[a-z.]+|goo\.gl|bing\.com)$/.test(hostname) && /^\/maps/.test(pathname));
 }
 
 /**
- * teaser-footer:<link-text>:view — identity for any standalone legal-copy
- * link (privacy, terms, cookies, ...). Derived from the link's own text so
- * new legal links get tracked automatically, with no code change per link.
+ * Shared vocabulary rules for a link's interest/action; an explicit block action is kept.
+ * Register link, tel: and mailto: override; otherwise the default "view" is derived
+ * from the element (tab → filter, social → follow, map → directions, file → download).
  */
+export function refineCta(el, href, current) {
+  if (isRegisterLink(el)) return { interest: 'register-interest', action: 'notify-me' };
+  if (href?.startsWith('tel:')) return { interest: 'phone', action: 'call' };
+  if (href?.startsWith('mailto:')) return { interest: 'email', action: 'email' };
+  if (current.action !== 'view') return current;
+
+  if (el.getAttribute('role') === 'tab' || el.hasAttribute('aria-selected')) {
+    return { ...current, action: 'filter' };
+  }
+  let url = null;
+  try { url = href ? new URL(href, window.location.href) : null; } catch { /* malformed */ }
+  if (url && /^https?:$/.test(url.protocol)) {
+    if (url.origin !== window.location.origin && hostIn(url.hostname, SOCIAL_HOSTS)) {
+      return { ...current, action: 'follow' };
+    }
+    if (isMapUrl(url)) return { ...current, action: 'directions' };
+    if (FILE_RE.test(url.pathname) || el.hasAttribute('download')) {
+      return { ...current, action: 'download' };
+    }
+  }
+  return current;
+}
+
+/**
+ * Default data-cta for a link: <location>:<label>:<action>, with refineCta applied.
+ * `label` defaults to the link text.
+ */
+export function linkCta(a, location, label = a.textContent) {
+  const { interest, action } = refineCta(a, a.getAttribute('href'), {
+    interest: token(label) || 'not-set',
+    action: 'view',
+  });
+  return `${location}:${interest}:${action}`;
+}
+
+/** footer:<platform>:follow — shared by footer.js and promo-footer.js. */
+export function socialCta(platform) {
+  return `footer:${token(platform) || 'not-set'}:follow`;
+}
+
+/** footer:<link-text>:view for the legal-copy links (privacy, terms, cookies, ...). */
 export function legalCta(linkText) {
-  return `teaser-footer:${token(linkText) || 'not-set'}:view`;
+  return `footer:${token(linkText) || 'not-set'}:view`;
 }
 
 // Agreed CTA vocabularies for the dev-mode validator.
 const VOCAB = {
-  location: ['teaser-hero', 'teaser-nav', 'teaser-sticky', 'teaser-footer',
+  location: ['hero', 'header', 'floater', 'footer',
     'social-deck', 'register-form', 'countdown',
     'stats-production', 'newsroom-hero', 'article-carousel', 'featured-blogs',
     'media-kit', 'content-listing', 'breadcrumb', 'article-toc',
-    'related-articles', 'reach-us'],
+    'related-articles', 'reach-us', 'body',
+    'cards', 'tabs', 'events', 'interactive-showcase', 'accordion', 'spec-table', 'reserve-band',
+    'about-timeline', 'about-pillars'],
   action: ['notify-me', 'view', 'watch', 'follow', 'share', 'download',
     'submit', 'back', 'change-number', 'resend',
-    'filter', 'email', 'call', 'directions'],
+    'filter', 'email', 'call', 'directions', 'book', 'click'],
   type: ['navigation', 'action', 'external', 'download'],
+  ui: ['colour-select', 'trim-select', 'view-switch', 'hotspot-open', 'detail-next',
+    'detail-close', 'carousel-next', 'carousel-prev', 'carousel-select', 'feature-open',
+    'feature-next', 'feature-prev', 'feature-close', 'tab-select', 'faq-open', 'faq-close',
+    'media-unmute', 'media-mute', 'media-play', 'media-pause', 'menu-open', 'menu-close', 'section-view'],
 };
 
 /**
@@ -167,6 +270,13 @@ function validate(payload) {
     if (cta.type && !VOCAB.type.includes(cta.type)) {
       warn(`cta.type "${cta.type}" is not valid`);
     }
+  }
+
+  if (payload.ui) {
+    if (!VOCAB.ui.includes(payload.ui.action)) {
+      warn(`ui.action "${payload.ui.action}" is not in the agreed vocabulary`);
+    }
+    if (!payload.ui.value) warn('ui.value is empty');
   }
 
   if (payload.page?.pageName) {
@@ -203,10 +313,45 @@ function validate(payload) {
  */
 export function dataLayerPush(payload) {
   try {
-    if (!PROD_HOSTS.includes(window.location.hostname)) validate(payload);
+    const withProduct = isProductPage() && !('product' in payload)
+      && !['pageView', 'pageError'].includes(payload.event);
+    const data = withProduct ? { ...payload, product: { ...pdpProduct } } : payload;
+    if (!PROD_HOSTS.includes(window.location.hostname)) validate(data);
     window.adobeDataLayer = window.adobeDataLayer || [];
-    window.adobeDataLayer.push(payload);
+    window.adobeDataLayer.push(data);
   } catch {
     // Swallow deliberately — a tracking failure must never surface to the user.
   }
+}
+
+/**
+ * componentInteraction for a control that is not a CTA (marked data-ui, so ctaClick skips it).
+ * Product pages only, and not for clicks the page made itself (auto-advancing carousel).
+ */
+export function trackInteraction(el, action, {
+  value, previousValue = null, index = null, total = null,
+} = {}, event = null) {
+  if (!isProductPage() || (event && !event.isTrusted) || !el) return;
+  const number = (n) => (Number.isFinite(n) ? n : null);
+  dataLayerPush({
+    event: 'componentInteraction',
+    ui: {
+      action,
+      value: token(value) || 'not-set',
+      previousValue: previousValue === null || previousValue === undefined
+        ? null : token(previousValue) || 'not-set',
+      index: number(index),
+      total: number(total),
+    },
+    component: componentOf(el, false) || null,
+    interaction: interaction('componentInteraction'),
+  });
+}
+
+/** Returns whether the visitor has just clicked, pressed a key or swiped inside root. */
+export function userInput(root, ms = 600) {
+  let last = -Infinity;
+  const mark = (e) => { if (e.isTrusted) last = performance.now(); };
+  ['click', 'keydown', 'touchend'].forEach((type) => root.addEventListener(type, mark, true));
+  return () => performance.now() - last < ms;
 }

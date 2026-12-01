@@ -34,12 +34,16 @@ main > .section.light:has(.spec-table.showcase) {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   justify-content: stretch;
   height: calc(var(--stage) + var(--shift));
-
-  /* whole pixels, to avoid hairlines between sections */
-  height: round(calc(var(--stage) + var(--shift)), 1px);
   padding: 0;
   overflow: clip;
   color: #2e2e2e;
+
+  /* Combat on touch screens: whole pixels, to avoid hairlines between sections */
+  @media (pointer: coarse) {
+    :where(body.snap-combat) & {
+      height: round(calc(var(--stage) + var(--shift)), 1px);
+    }
+  }
 
   /* Universal Editor: fixed 900px screen */
   &[data-aue-resource] {
@@ -127,7 +131,12 @@ main > .section.light:has(.spec-table.showcase) {
     --after: 0px;
 
     height: calc(var(--stage) * 2.2);
-    height: round(calc(var(--stage) * 2.2), 1px);
+
+    @media (pointer: coarse) {
+      :where(body.snap-combat) & {
+        height: round(calc(var(--stage) * 2.2), 1px);
+      }
+    }
 
     > * {
       position: sticky;
