@@ -1560,6 +1560,15 @@ export default async function decorate(block) {
     await loadCSS(`${window.hlx.codeBasePath}/blocks/hero/hero-statement.css`);
   }
 
+  // Statement "Blurred Manifesto": the photo blurs behind it and its lines light up in turn
+  if (statement && block.classList.contains('manifesto') && !slideRows.length) {
+    const [, { default: decorateManifesto }] = await Promise.all([
+      loadCSS(`${window.hlx.codeBasePath}/blocks/hero/hero-manifesto.css`),
+      import('./hero-manifesto.js'),
+    ]);
+    decorateManifesto(block, textCell);
+  }
+
   // Statement with Hero Slides: the clips grow from a thumbnail slot; without slides it stays still
   const editing = !!block.closest('[data-aue-resource]') || !!document.querySelector('[data-aue-resource]');
   if (statement && slideRows.length && (editing || slideRows.some((row) => row.querySelector('img')

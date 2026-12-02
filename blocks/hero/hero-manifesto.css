@@ -1,0 +1,101 @@
+/* Hero Statement "Blurred Manifesto" (classes_manifesto), loaded by hero.js with hero-manifesto.js
+   only when the option is on (after hero-statement.css) */
+
+/* Blurred Manifesto handover (hero-manifesto.js): while the page scrolls between the statement
+   and the section above, both are held on screen (fixed; the statement's later in the page, so
+   on top), so the statement fades in over the section above instead of sliding up */
+/* stylelint-disable-next-line no-descending-specificity -- a section's wrapper, not a clip */
+main > .section.manifesto-handover > * {
+  position: fixed;
+  inset: 0 0 auto;
+}
+
+/* Blurred Manifesto (hero-manifesto.js): the photo blurred and darkened behind the statement,
+   whose dim lines light up one after another (--i, --line-ms), each swept from left to right,
+   as the section comes on screen (Community prototype video) */
+main > .section.hero-container .hero-wrapper .hero.statement.manifesto {
+  --hero-title-lines: 99;
+
+  overflow: hidden;
+
+  .bg .bg-img {
+    filter: blur(2.5rem) brightness(0.62);
+    transform: scale(1.12);
+  }
+
+  /* arriving (--handover 0 → 1, hero-manifesto.js): it fades in and its text rises */
+  opacity: var(--handover, 1);
+
+  /* stylelint-disable-next-line no-descending-specificity -- another style's content box */
+  .content {
+    position: relative;
+    width: min(100%, 52rem);
+    translate: 0 calc((1 - var(--handover, 1)) * 3rem);
+  }
+
+  .manifesto-group {
+    max-width: none;
+    max-height: none;
+    margin: 0 0 2.5rem;
+    font-family: var(--font-family-display);
+    font-size: 2rem;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--color-white);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* the text is painted by a white-to-dim gradient, wider than the line: sliding it from the
+     dim end to the white end sweeps the line lit from left to right */
+  .manifesto-line {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    background-image: linear-gradient(90deg, var(--color-white) 45%, rgb(255 255 255 / 40%) 55%);
+    background-position: 100% 0;
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    transition: background-position 0.8s ease-in-out;
+    transition-delay: calc(var(--i, 0) * var(--line-ms, 750ms) + 0.3s);
+  }
+
+  &.is-revealed .manifesto-line {
+    background-position: 0 0;
+  }
+
+  /* passed on down the page: white at once when scrolled back up to (hero-manifesto.js) */
+  &.is-lit .manifesto-line {
+    background-position: 0 0;
+    transition: none;
+  }
+
+  /* leaving: every line dims at once */
+  &:not(.is-revealed) .manifesto-line {
+    transition-delay: 0s;
+  }
+
+  @media (width < 900px) {
+    .manifesto-group {
+      margin-bottom: 1.5rem;
+      font-size: 1.25rem;
+    }
+  }
+
+  &[data-aue-resource] .manifesto-line,
+  body:has([data-aue-resource]) & .manifesto-line {
+    background-position: 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .manifesto-line {
+      background-position: 0 0;
+      transition: none;
+    }
+  }
+}

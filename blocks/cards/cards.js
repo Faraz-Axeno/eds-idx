@@ -561,6 +561,16 @@ export default async function decorate(block) {
     return;
   }
 
+  // Reel style (Community stories): likewise fetched only when used
+  if (block.classList.contains('reel')) {
+    const [, { default: decorateReel }] = await Promise.all([
+      loadCSS(`${window.hlx.codeBasePath}/blocks/cards/cards-reel.css`),
+      import('./cards-reel.js'),
+    ]);
+    decorateReel(block, ul);
+    return;
+  }
+
   // Roller style (homepage highlights): likewise fetched only when used
   if (block.classList.contains('roller')) {
     const [, { default: decorateRoller }] = await Promise.all([
@@ -579,9 +589,12 @@ export default async function decorate(block) {
   // Features and Features Classic styles (same script, own CSS): fetched only when used
   const featuresStyle = ['features', 'features-classic'].find((s) => block.classList.contains(s));
   if (featuresStyle) {
+    // Features with Tiles Layout (Community): its own script, and its own CSS on top
+    const tiles = featuresStyle === 'features' && block.classList.contains('tiles');
     const [, { default: decorateFeatures }] = await Promise.all([
       loadCSS(`${window.hlx.codeBasePath}/blocks/cards/cards-${featuresStyle}.css`),
-      import('./cards-features.js'),
+      tiles ? import('./cards-features-tiles.js') : import('./cards-features.js'),
+      tiles && loadCSS(`${window.hlx.codeBasePath}/blocks/cards/cards-features-tiles.css`),
     ]);
     decorateFeatures(block, ul);
     return;

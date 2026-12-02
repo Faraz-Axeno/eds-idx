@@ -957,3 +957,233 @@
     max-width: 84%;
   }
 }
+
+/* Card style: the form in a white card on the right, over the Decorative Image filling the
+   section, beside the section's own text (eyebrow, heading, line). Sizes from the 1280 x 720
+   design. */
+main > .section.register-form-container:has(> .register-form-wrapper > .register-form.card) {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 29.3125rem;
+  align-content: start;
+  gap: 0 3rem;
+  box-sizing: border-box;
+  padding: 8.4375rem 3.5625rem 2rem 4rem;
+  color: var(--color-white);
+
+  > .default-content-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 42rem;
+    margin: 0;
+    padding: 0;
+
+    > p:first-child {
+      margin: 0 0 0.625rem;
+      font-size: 0.875rem;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    > :is(h1, h2) {
+      margin: 0;
+      font-family: var(--font-family-display);
+      font-size: 2.75rem;
+      font-weight: var(--font-weight-regular);
+      line-height: 1;
+      text-transform: uppercase;
+      color: inherit;
+    }
+
+    /* stylelint-disable-next-line no-descending-specificity -- the line under the heading */
+    > :is(h1, h2) + p {
+      margin: 1rem 0 0;
+      font-size: 1.125rem;
+      line-height: 1.4;
+      color: rgb(255 255 255 / 85%);
+    }
+  }
+
+  > .register-form-wrapper {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  > .register-form-wrapper > .register-form.card {
+    --rf-field-bg: #f2f2f2;
+    --rf-placeholder: #8c8c8c;
+    --rf-muted: #555;
+    --rf-consent-text: #333;
+    --rf-notice: #777;
+    --rf-notice-mobile: #777;
+
+    display: block;
+    height: auto;
+    background: none;
+    color: #111;
+
+    /* the Decorative Image fills the whole section, behind the text and the card; not clipped:
+       a clipped absolute layer would take the page's swipes (section-snap) */
+    .media {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      margin: 0;
+      overflow: visible;
+      border-radius: 0;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(rgb(0 0 0 / 30%), rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 45%));
+      }
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-height: calc(100svh - 9rem);
+      margin: 0;
+      padding: 1.875rem 2.25rem 1.5rem;
+      border-radius: 1.25rem;
+      background-color: var(--color-white);
+
+      :is(.heading, .intro, .form, .notice, .back) {
+        width: auto;
+        max-width: none;
+      }
+    }
+
+    .heading {
+      margin-bottom: 0.5rem;
+      font-family: var(--font-family-display);
+      font-size: 1.75rem;
+      font-weight: var(--font-weight-regular);
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: #111;
+    }
+
+    .intro {
+      margin-bottom: 1.125rem;
+      font-size: 1rem;
+      line-height: 1.35;
+      color: #555;
+    }
+
+    .input {
+      height: 2.75rem;
+      border-radius: 0.5rem;
+      color: #111;
+
+      &:focus {
+        border-color: #111;
+      }
+    }
+
+    .consent {
+      color: #333;
+    }
+
+    .consent-check {
+      border-color: rgb(0 0 0 / 30%);
+
+      &:checked {
+        border-color: #111;
+        background: #111;
+      }
+
+      &:checked::after {
+        border-color: var(--color-white);
+      }
+
+      &:focus-visible {
+        outline-color: #111;
+      }
+    }
+
+    .submit {
+      min-width: 8rem;
+      height: 2.9375rem;
+      border-radius: 0.5rem;
+      background: #000;
+      color: var(--color-white);
+      font-size: 0.875rem;
+
+      &:disabled {
+        background: rgb(0 0 0 / 45%);
+        color: var(--color-white);
+      }
+
+      &:hover:not(:disabled) {
+        background: #2e2e2e;
+      }
+    }
+
+    .notice {
+      margin-top: 1.125rem;
+      color: #777;
+      opacity: 1;
+    }
+
+    /* the card rises in as the section comes on screen, where scroll-driven animation runs */
+    @supports (animation-timeline: view()) {
+      .content {
+        animation: register-card-in linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 100%;
+      }
+    }
+  }
+
+  /* phones: the text, then the card in the room left, scrolling inside itself when it must */
+  @media (width < 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: calc(var(--nav-offset, 5.875rem) + 1rem) 1.25rem 1.25rem;
+
+    > .default-content-wrapper > :is(h1, h2) {
+      font-size: 1.75rem;
+    }
+
+    > .register-form-wrapper {
+      min-height: 0;
+    }
+
+    > .register-form-wrapper > .register-form.card {
+      height: 100%;
+
+      .content {
+        max-height: 100%;
+        padding: 1.5rem 1.25rem;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    > .register-form-wrapper > .register-form.card .content {
+      animation: none;
+    }
+  }
+}
+
+@keyframes register-card-in {
+  from {
+    background-color: rgb(255 255 255 / 70%);
+    translate: 0 1.5rem;
+  }
+
+  to {
+    background-color: var(--color-white);
+    translate: 0 0;
+  }
+}

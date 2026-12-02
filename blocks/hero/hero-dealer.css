@@ -624,3 +624,32 @@ main > .section.hero-container .hero-wrapper .hero.dealer {
 @keyframes hero-dealer-pulse {
   50% { opacity: 0.35; }
 }
+
+/* Slide-In Entrance (classes_slide-in, the Community prototype), desktop: as the photo fills the
+   screen the copy fades up as one (0.7s power3.out from 1.75s; its title not split into lines),
+   then the card slides in from just past the right edge as one, its text and photo already in
+   place (0.85s power3.out from 1.85s) */
+@media (prefers-reduced-motion: no-preference) and (width >= 900px) {
+  main > .section.hero-container .hero-wrapper .hero.dealer.slide-in {
+    :is(.dealer-status, .heading, .dealer-line-inner, .dealer-address, .cta-wrapper) {
+      animation: none;
+    }
+
+    .dealer-main {
+      animation: hero-dealer-rise 0.7s var(--dealer-power3) 1.75s backwards;
+    }
+
+    .dealer-card {
+      animation: hero-dealer-slide-in 0.85s var(--dealer-power3) 1.85s backwards;
+    }
+
+    &.dealer-entered .dealer-main,
+    &[data-aue-resource] :is(.dealer-main, .dealer-card) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes hero-dealer-slide-in {
+  from { translate: 45vw 0; }
+}

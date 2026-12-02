@@ -1,0 +1,292 @@
+/* Cards "Reel" style (Community stories), loaded by cards.js only when the style is used; it
+   steps with the Pillars script (cards-pillars.js: one card per scroll gesture over the image,
+   .is-active / .is-before, --active). Desktop (the prototype's 1280 × 720 frame, --r-u one
+   design pixel): the label and title top left, the text at the foot of the column, and on the
+   right a column of square images, the current one full size with the one before peeking
+   above it and the next below, both smaller; each step slides the column up a card as the
+   next one grows to full size and the text crossfades. Phone: the text at the top, the column
+   below it (the one before fades out). */
+
+main > .section.cards-container:has(.cards.reel) {
+  --r-u: min(100vw / 375, 100svh / 815);
+
+  justify-content: center;
+  padding: 0;
+  background-color: var(--color-white);
+  color: #232323;
+
+  @media (width >= 900px) {
+    --r-u: min(100vw / 1280, 100svh / 720);
+  }
+
+  .cards-wrapper {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.cards.reel {
+  --rl-ink: rgb(0 12 16 / 80%);
+  --rl-mute: rgb(35 35 35 / 50%);
+
+  /* a step (cards-pillars.js locks the next one for this long) */
+  --pl-move: 0.6s;
+  --rl-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* the column: a card's size, how far apart the cards sit, and the others' size */
+  --rl-size: calc(335 * var(--r-u));
+  --rl-pitch: calc(319 * var(--r-u));
+  --rl-small: 0.83;
+
+  @media (width >= 900px) {
+    --rl-size: calc(500 * var(--r-u));
+    --rl-pitch: calc(473 * var(--r-u));
+  }
+
+  .card-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    border: 0;
+    background: none;
+  }
+
+  .card-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* imported and published content wraps the picture in a <p>: it still fills the frame */
+  .card-image p:has(> picture) {
+    height: 100%;
+    margin: 0;
+  }
+
+  .card-image picture {
+    display: block;
+    height: 100%;
+  }
+
+  :where(.card-body p, .pl-title) {
+    margin: 0;
+  }
+
+  /* 1 line at most, the rest cut off */
+  .pl-label {
+    max-height: 1lh;
+    overflow: hidden;
+    font-family: var(--font-family-base);
+    font-size: calc(12 * var(--r-u));
+    font-weight: var(--font-weight-medium);
+    line-height: calc(20 / 12);
+    text-transform: uppercase;
+    color: var(--rl-mute);
+  }
+
+  /* 3 lines at most, the rest cut off */
+  .pl-title {
+    max-height: 3lh;
+    overflow: hidden;
+    margin-top: calc(10 * var(--r-u));
+    font-family: var(--font-family-display);
+    font-size: calc(22 * var(--r-u));
+    font-weight: var(--font-weight-regular);
+    line-height: calc(28 / 22);
+    text-transform: uppercase;
+    color: var(--rl-ink);
+
+    @media (width >= 900px) {
+      margin-top: calc(20 * var(--r-u));
+      font-size: calc(28 * var(--r-u));
+      line-height: calc(36 / 28);
+    }
+  }
+
+  /* 4 lines at most (5 on desktop), then an ellipsis; the bold opening words dark */
+  .pl-desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    margin-top: calc(14 * var(--r-u));
+    font-family: var(--font-family-base);
+    font-size: calc(14 * var(--r-u));
+    font-weight: var(--font-weight-medium);
+    line-height: calc(22 / 14);
+    color: var(--rl-mute);
+
+    @media (width >= 900px) {
+      -webkit-line-clamp: 5;
+      max-width: calc(373 * var(--r-u));
+    }
+
+    strong,
+    b {
+      font-weight: inherit;
+      color: #232323;
+    }
+  }
+
+  .pl-link a:any-link {
+    color: var(--color-black);
+  }
+
+  /* Pillars' corner marks and progress rail aren't part of this style */
+  .pl-frame,
+  .pl-rail {
+    display: none;
+  }
+
+  /* static: a plain list (reduced motion, Universal Editor) */
+  &.is-static {
+    padding: calc(80 * var(--r-u)) calc(20 * var(--r-u));
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: calc(48 * var(--r-u));
+    }
+
+    .card {
+      display: grid;
+      gap: calc(24 * var(--r-u));
+
+      @media (width >= 900px) {
+        grid-template-columns: calc(440 * var(--r-u)) calc(500 * var(--r-u));
+        gap: calc(220 * var(--r-u));
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    .card-image {
+      order: 1;
+      overflow: hidden;
+      aspect-ratio: 1;
+      border-radius: calc(12 * var(--r-u));
+    }
+
+    /* a video or other file instead of a JPG/PNG (Universal Editor only) */
+    .card-image.is-invalid {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--spacing-12);
+      padding: var(--spacing-16);
+      border: 2px dashed var(--color-accent);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .pl-note {
+    margin: 0 0 var(--spacing-16);
+    padding: var(--spacing-12) var(--spacing-16);
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius-4);
+    font-family: var(--font-family-base);
+    font-size: var(--body-font-size-s);
+    line-height: 1.4;
+    color: var(--text-color);
+    background-color: var(--light-color);
+  }
+
+  /* stepped: the block is the design frame */
+  &.is-stepped {
+    position: relative;
+    width: calc(375 * var(--r-u));
+    height: 100svh;
+    margin: 0 auto;
+
+    @media (width >= 900px) {
+      width: calc(1280 * var(--r-u));
+    }
+
+    .card-list,
+    .card {
+      display: contents;
+    }
+
+    .card-image,
+    .card-body {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .card:nth-child(1) { --rl-i: 0; }
+    .card:nth-child(2) { --rl-i: 1; }
+    .card:nth-child(3) { --rl-i: 2; }
+    .card:nth-child(4) { --rl-i: 3; }
+    .card:nth-child(5) { --rl-i: 4; }
+    .card:nth-child(6) { --rl-i: 5; }
+
+    /* the column: each card its place from the current one, the others smaller */
+    .card-image {
+      top: calc(370 * var(--r-u));
+      left: calc(20 * var(--r-u));
+      width: var(--rl-size);
+      height: var(--rl-size);
+      overflow: hidden;
+      border-radius: calc(12 * var(--r-u));
+      transform:
+        translateY(calc((var(--rl-i, 0) - var(--active, 0)) * var(--rl-pitch)))
+        scale(var(--rl-small));
+      transition: transform var(--pl-move) var(--rl-ease), opacity var(--pl-move) var(--rl-ease);
+
+      @media (width >= 900px) {
+        top: calc(107 * var(--r-u));
+        left: calc(720 * var(--r-u));
+      }
+    }
+
+    .card.is-active .card-image {
+      transform: translateY(0) scale(1);
+    }
+
+    @media (width < 900px) {
+      .card.is-before .card-image {
+        opacity: 0;
+      }
+    }
+
+    /* the text: one card's at a time, crossfading */
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      top: calc(100 * var(--r-u));
+      left: calc(20 * var(--r-u));
+      width: calc(335 * var(--r-u));
+      margin: 0;
+      opacity: 0;
+      transition: opacity calc(var(--pl-move) * 0.6) var(--rl-ease);
+
+      @media (width >= 900px) {
+        top: calc(144 * var(--r-u));
+        bottom: calc(133 * var(--r-u));
+        left: calc(67 * var(--r-u));
+        width: calc(440 * var(--r-u));
+
+        .pl-desc {
+          margin-top: auto;
+        }
+      }
+    }
+
+    .card.is-active .card-body {
+      opacity: 1;
+      transition-delay: calc(var(--pl-move) * 0.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-image,
+    .card-body {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,378 @@
+/* Cards "Features" with Tiles Layout (classes_tiles, the Community "Things worth turning up to"),
+   loaded by cards.js after cards-features.css, only when the option is on; the cards still open
+   their pop-up (cards-features.js). Each card shows its label top left, its title (two lines,
+   as written) bottom left and a white "+" bottom right; its short line is left out. Desktop (the
+   prototype's 1280 × 720 frame, --tl-u one design pixel): the title and its sub-line centred
+   above one row of three cards across the page, which rise in one after another once the section
+   has arrived (.is-revealed, cards.js), every time it comes back on screen. Phones keep the
+   Features rail. */
+
+.cards.features.tiles {
+  --tl-u: 1px;
+
+  @media (width >= 900px) {
+    --tl-u: min(100vw / 1280, 100svh / 720);
+  }
+
+  /* the label, kept for the pop-up, shows on the card too */
+  .ft-card-eyebrow[hidden] {
+    display: block;
+  }
+
+  .ft-card-eyebrow {
+    position: absolute;
+    inset-block-start: calc(22 * var(--tl-u));
+    inset-inline-start: calc(24 * var(--tl-u));
+    z-index: 1;
+    margin: 0;
+    font-family: var(--font-family-base);
+    font-size: max(12px, calc(14 * var(--tl-u)));
+    font-weight: var(--font-weight-medium, 500);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-white, #fff);
+  }
+
+  /* the copy over the whole card: the label at its top, the title at its foot */
+  .ft-card:not(.is-stat) .card-body {
+    position: absolute;
+    inset: 0;
+    justify-content: flex-end;
+    padding: calc(24 * var(--tl-u));
+    padding-inline-end: calc(88 * var(--tl-u));
+  }
+
+  /* the title as written, two lines at most (three on the narrower phone card), then an ellipsis */
+  .ft-card:not(.is-stat) .ft-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+
+    @media (width >= 900px) {
+      -webkit-line-clamp: 2;
+    }
+
+    font-family: var(--font-family-base);
+    font-size: max(16px, calc(20 * var(--tl-u)));
+    font-weight: var(--font-weight-regular, 400);
+    line-height: 1.3;
+    white-space: normal;
+    text-transform: none;
+    text-wrap: pretty;
+  }
+
+  .ft-card:not(.is-stat) .ft-line {
+    display: none;
+  }
+
+  /* the "+": white, bottom right */
+  .ft-card:not(.is-stat) .ft-open {
+    inset-block: auto calc(23 * var(--tl-u));
+    inset-inline-end: calc(24 * var(--tl-u));
+    width: max(32px, calc(32 * var(--tl-u)));
+    height: max(32px, calc(32 * var(--tl-u)));
+    border-radius: calc(4 * var(--tl-u));
+    background: var(--color-white, #fff);
+    color: var(--color-black, #000);
+    backdrop-filter: none;
+  }
+
+  .ft-card:not(.is-stat):hover .ft-open,
+  .ft-card:not(.is-stat) .ft-open:hover {
+    background: #e6e6e6;
+  }
+}
+
+@media (width >= 900px) {
+  main > .section.light:has(.cards.features.tiles:not(.is-stats, .is-authoring)) {
+    justify-content: flex-start;
+    gap: 0;
+    padding-block: calc(150 * var(--tl-u, 1px)) 0;
+
+    --tl-u: min(100vw / 1280, 100svh / 720);
+
+    /* the title and its sub-line (one line), centred on the page */
+    > .default-content-wrapper {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: calc(16 * var(--tl-u));
+      padding-inline: calc(68 * var(--tl-u));
+      text-align: center;
+
+      /* descendants, not children: the editor wraps each text in its own box */
+      h2 {
+        max-width: none;
+        max-height: 1lh;
+        font-size: calc(42 * var(--tl-u));
+        font-weight: var(--font-weight-regular, 400);
+        line-height: 1.15;
+        text-wrap: nowrap;
+      }
+
+      p {
+        flex: none;
+        max-width: calc(1000 * var(--tl-u));
+        font-size: calc(16 * var(--tl-u));
+        line-height: 1.5;
+        -webkit-line-clamp: 2;
+      }
+    }
+
+    > .cards-wrapper {
+      flex: none;
+      margin-top: calc(40 * var(--tl-u));
+      padding-inline: calc(68 * var(--tl-u));
+    }
+
+    .cards.features.tiles {
+      flex: none;
+
+      > .card-list {
+        display: grid;
+        flex: none;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: calc(17 * var(--tl-u));
+        margin-inline: 0;
+        padding-inline: 0;
+        overflow: visible;
+        mask-image: none;
+        animation: none;
+      }
+
+      .ft-card {
+        width: auto;
+        height: calc(330 * var(--tl-u));
+        border-radius: calc(16 * var(--tl-u));
+      }
+
+      /* one row: no rail to move or follow */
+      .ft-progress,
+      .ft-rail-arrow {
+        display: none;
+      }
+
+      .ft-card:nth-child(2) { --tl-i: 1; }
+      .ft-card:nth-child(3) { --tl-i: 2; }
+      .ft-card:nth-child(n + 4) { --tl-i: 3; }
+
+      /* the entrance: each card rises in, 1s after the one before, its copy a little after it
+         (as the prototype); leaving, they go at once, ready to come in again */
+      @media (prefers-reduced-motion: no-preference) {
+        .ft-card {
+          opacity: 0;
+          translate: 0 calc(70 * var(--tl-u));
+          transition:
+            opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+            translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ft-card :is(.card-body, .ft-open) {
+          translate: 0 calc(40 * var(--tl-u));
+          transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        &.is-revealed {
+          .ft-card {
+            opacity: 1;
+            translate: 0 0;
+            transition-delay: calc(0.7s + var(--tl-i, 0) * 1s);
+          }
+
+          .ft-card :is(.card-body, .ft-open) {
+            translate: 0 0;
+            transition-delay: calc(0.95s + var(--tl-i, 0) * 1s);
+          }
+        }
+
+        /* passed on down the page: in place at once when scrolled back up to */
+        &.is-lit :is(.ft-card, .ft-card .card-body, .ft-card .ft-open) {
+          transition: none;
+        }
+      }
+    }
+  }
+}
+
+/* the detail: a drawer, the full height of the screen at its right (40% of the screen wide from
+   900px, all of it on phones), above everything (the dialog's top layer, cards-features-tiles.js),
+   holding the picture across its top under a round close button and the white copy under it:
+   the label, the title, the text, "Next up" (a heading) over its dates (a list: each item a bold
+   date, then the name, an arrow after it) and the link as a black button. The drawer slides in
+   and out as one (cards-features-tiles.js); the copy scrolls in it when it's long. */
+.cards.features.tiles:not(.is-stats, .is-authoring) .ft-detail {
+  --ft-pop-w: 100%;
+  --tl-pic: calc(246 * var(--tl-u));
+
+  @media (width >= 900px) {
+    --ft-pop-w: 40%;
+  }
+
+  .ft-panel {
+    inset: 0 0 0 auto;
+    flex-direction: column;
+    width: var(--ft-pop-w);
+    height: 100%;
+    height: 100dvh;
+    background: var(--color-white, #fff);
+    clip-path: none;
+    will-change: transform;
+  }
+
+  /* the shade over the page: plain, nothing to redraw as it fades */
+  .ft-back {
+    background: rgb(0 0 0 / 55%);
+    backdrop-filter: none;
+  }
+
+  .ft-media {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex: none;
+    width: 100%;
+    height: var(--tl-pic);
+    border-radius: 0;
+  }
+
+  .ft-body {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: 0;
+    padding: calc(32 * var(--tl-u));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    /* the copy keeps its height; the drawer's copy scrolls instead */
+    > * {
+      flex-shrink: 0;
+    }
+  }
+
+  .ft-close {
+    inset-block-start: calc(16 * var(--tl-u));
+    inset-inline-end: calc(16 * var(--tl-u));
+    width: calc(32 * var(--tl-u));
+    height: calc(32 * var(--tl-u));
+    border-radius: 50%;
+    background: rgb(0 0 0 / 45%);
+    color: var(--color-white, #fff);
+    backdrop-filter: blur(6px);
+  }
+
+  .ft-close:hover {
+    background: rgb(0 0 0 / 65%);
+  }
+
+  .ft-eyebrow {
+    font-size: calc(12 * var(--tl-u));
+    font-weight: var(--font-weight-medium, 500);
+    color: rgb(0 0 0 / 50%);
+  }
+
+  .ft-detail-title {
+    margin-top: calc(10 * var(--tl-u));
+    font-size: calc(22 * var(--tl-u));
+    line-height: 1.15;
+    text-wrap: wrap;
+
+    /* three lines at most (two fit on desktop) */
+    max-height: 3lh;
+    color: #232323;
+  }
+
+  /* all of it: the panel scrolls if it's long */
+  .ft-detail-text {
+    display: block;
+    max-width: none;
+    margin-top: calc(16 * var(--tl-u));
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    font-size: calc(14 * var(--tl-u));
+    line-height: 1.55;
+    color: rgb(0 0 0 / 60%);
+  }
+
+  /* "Next up · 3 coming" */
+  .ft-detail-text :is(h3, h4, h5, h6) {
+    margin: calc(24 * var(--tl-u)) 0 0;
+    font-family: var(--font-family-base);
+    font-size: calc(11 * var(--tl-u));
+    font-weight: var(--font-weight-medium, 500);
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(0 0 0 / 50%);
+  }
+
+  .ft-detail-text ul {
+    margin: calc(10 * var(--tl-u)) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ft-detail-text li {
+    display: flex;
+    align-items: center;
+    gap: calc(20 * var(--tl-u));
+    min-height: calc(52 * var(--tl-u));
+    margin: 0;
+    border-top: 1px solid rgb(0 0 0 / 10%);
+    color: #232323;
+
+    &:last-child {
+      border-bottom: 1px solid rgb(0 0 0 / 10%);
+    }
+
+    /* the arrow at the end of the row */
+    &::after {
+      content: '';
+      flex: none;
+      width: calc(7 * var(--tl-u));
+      height: calc(7 * var(--tl-u));
+      margin-inline: auto calc(4 * var(--tl-u));
+      border-block-start: 1.5px solid currentcolor;
+      border-inline-end: 1.5px solid currentcolor;
+      rotate: 45deg;
+      opacity: 0.6;
+    }
+
+    strong,
+    b {
+      flex: 0 0 calc(56 * var(--tl-u));
+      font-size: calc(11 * var(--tl-u));
+      font-weight: var(--font-weight-medium, 500);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgb(0 0 0 / 55%);
+    }
+  }
+
+  /* the link: a black button */
+  .ft-detail-text a:any-link,
+  .ft-detail-text a.button:any-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(225 * var(--tl-u));
+    min-height: calc(44 * var(--tl-u));
+    margin: calc(24 * var(--tl-u)) 0 0;
+    padding: 0 calc(24 * var(--tl-u));
+    border: 0;
+    border-radius: calc(4 * var(--tl-u));
+    background: var(--color-black, #000);
+    color: var(--color-white, #fff);
+    font-family: var(--font-family-base);
+    font-size: calc(12 * var(--tl-u));
+    font-weight: var(--font-weight-medium, 500);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .ft-detail-text a:any-link:hover {
+    background: #333;
+  }
+}

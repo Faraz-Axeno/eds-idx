@@ -160,6 +160,22 @@
         {
           "component": "boolean",
           "valueType": "boolean",
+          "name": "classes_manifesto",
+          "label": "Blurred Manifesto",
+          "description": "Statement only. The photo blurs behind the Text, whose lines light up one after another as the section arrives. A line break starts a new line.",
+          "condition": { "===": [{ "var": "classes" }, "statement"] }
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "classes_slide-in",
+          "label": "Slide-In Entrance",
+          "description": "Dealer only. On load the Text fades up as one, then the card slides in from the right as one. Desktop.",
+          "condition": { "===": [{ "var": "classes" }, "dealer"] }
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
           "name": "classes_showroom",
           "label": "Showroom Layout",
           "description": "Carousel only. Text's first paragraphs become the eyebrow; paragraphs starting with a bold label become info card rows.",
