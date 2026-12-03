@@ -152,6 +152,7 @@
                 "resourceType": "core/franklin/components/block/v1/block",
                 "template": {
                   "name": "Cards",
+                  "model": "cards",
                   "filter": "cards"
                 }
               }
@@ -230,6 +231,37 @@
                 "template": {
                   "name": "Route Step",
                   "model": "career-route-step"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Collage",
+          "id": "collage",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Collage",
+                  "model": "collage",
+                  "filter": "collage"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Collage Image",
+          "id": "collage-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Collage Image",
+                  "model": "collage-item"
                 }
               }
             }
@@ -336,6 +368,68 @@
                 "template": {
                   "name": "Immersive Hero",
                   "model": "immersive-hero"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Interactive Showcase",
+          "id": "interactive-showcase",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Interactive Showcase",
+                  "model": "interactive-showcase",
+                  "filter": "interactive-showcase"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Showcase Item",
+          "id": "interactive-showcase-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Showcase Item",
+                  "model": "interactive-showcase-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Jsw Cards",
+          "id": "jsw-cards",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Jsw Cards",
+                  "model": "jsw-cards",
+                  "filter": "jsw-cards"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Jsw Card",
+          "id": "jsw-card",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Jsw Card",
+                  "model": "jsw-card"
                 }
               }
             }
