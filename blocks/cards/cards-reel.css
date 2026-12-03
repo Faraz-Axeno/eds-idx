@@ -87,6 +87,14 @@ main > .section.cards-container:has(.cards.reel) {
     line-height: calc(20 / 12);
     text-transform: uppercase;
     color: var(--rl-mute);
+
+    /* Figma: New Science Medium 14 / 22, 0%, 390 wide */
+    @media (width >= 900px) {
+      max-width: calc(390 * var(--r-u));
+      font-size: calc(14 * var(--r-u));
+      line-height: calc(22 / 14);
+      letter-spacing: 0;
+    }
   }
 
   /* 3 lines at most, the rest cut off */
@@ -101,10 +109,14 @@ main > .section.cards-container:has(.cards.reel) {
     text-transform: uppercase;
     color: var(--rl-ink);
 
+    /* Figma: New Science Medium Extended 32 / 118%, 0%, uppercase, 390 wide */
     @media (width >= 900px) {
+      max-width: calc(390 * var(--r-u));
       margin-top: calc(20 * var(--r-u));
-      font-size: calc(28 * var(--r-u));
-      line-height: calc(36 / 28);
+      font-size: calc(32 * var(--r-u));
+      font-weight: var(--font-weight-medium);
+      line-height: 1.18;
+      letter-spacing: 0;
     }
   }
 
@@ -121,9 +133,13 @@ main > .section.cards-container:has(.cards.reel) {
     line-height: calc(22 / 14);
     color: var(--rl-mute);
 
+    /* Figma: New Science Medium 16 / 145%, 0%, 390 wide (the bold lead and the grey rest) */
     @media (width >= 900px) {
       -webkit-line-clamp: 5;
-      max-width: calc(373 * var(--r-u));
+      max-width: calc(390 * var(--r-u));
+      font-size: calc(16 * var(--r-u));
+      line-height: 1.45;
+      letter-spacing: 0;
     }
 
     strong,
@@ -238,9 +254,11 @@ main > .section.cards-container:has(.cards.reel) {
         scale(var(--rl-small));
       transition: transform var(--pl-move) var(--rl-ease), opacity var(--pl-move) var(--rl-ease);
 
+      /* Figma: 500 × 500, radius 20 */
       @media (width >= 900px) {
         top: calc(107 * var(--r-u));
         left: calc(720 * var(--r-u));
+        border-radius: calc(20 * var(--r-u));
       }
     }
 

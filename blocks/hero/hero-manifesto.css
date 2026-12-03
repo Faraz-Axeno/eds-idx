@@ -26,21 +26,28 @@ main > .section.hero-container .hero-wrapper .hero.statement.manifesto {
   /* arriving (--handover 0 → 1, hero-manifesto.js): it fades in and its text rises */
   opacity: var(--handover, 1);
 
+  /* Figma (1280 × 720): the text box 863 × 183, centred (left 208, top 269), trimmed to the cap
+     height above the first line and the baseline below the last (on those lines, below) */
   /* stylelint-disable-next-line no-descending-specificity -- another style's content box */
   .content {
     position: relative;
-    width: min(100%, 52rem);
+    width: min(100%, 53.9375rem);
     translate: 0 calc((1 - var(--handover, 1)) * 3rem);
   }
 
+  /* New Science Medium Extended 32 / 125%, -4%, centred, uppercase; one empty line between
+     the two sentences */
   .manifesto-group {
     max-width: none;
     max-height: none;
     margin: 0 0 2.5rem;
+    margin-bottom: 1lh;
     font-family: var(--font-family-display);
     font-size: 2rem;
-    font-weight: var(--font-weight-regular);
-    line-height: 1.15;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.25;
+    letter-spacing: -0.04em;
+    text-align: center;
     text-transform: uppercase;
     color: var(--color-white);
 
@@ -83,6 +90,7 @@ main > .section.hero-container .hero-wrapper .hero.statement.manifesto {
   @media (width < 900px) {
     .manifesto-group {
       margin-bottom: 1.5rem;
+      margin-bottom: 1lh;
       font-size: 1.25rem;
     }
   }
@@ -97,5 +105,21 @@ main > .section.hero-container .hero-wrapper .hero.statement.manifesto {
       background-position: 0 0;
       transition: none;
     }
+  }
+
+  /* the box trimmed to the cap height above the first line and the baseline below the last,
+     as the Figma: by margins rather than text-box trim, which would shrink the lines' painted
+     area (the white sweep is the line's background) and slice off the round letters' tops */
+  .manifesto-group:first-child .manifesto-line:first-child {
+    margin-top: -0.3438em;
+  }
+
+  .manifesto-group:last-child .manifesto-line:last-child {
+    margin-bottom: -0.1875em;
+  }
+
+  /* desktop: no top padding (the Statement's 12), so the box sits where the Figma has it */
+  @media (width >= 900px) {
+    padding-top: 0;
   }
 }

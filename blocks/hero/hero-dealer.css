@@ -653,3 +653,106 @@ main > .section.hero-container .hero-wrapper .hero.dealer {
 @keyframes hero-dealer-slide-in {
   from { translate: 45vw 0; }
 }
+
+/* Slide-In Entrance (the Community hero): the event card solid white, its title dark after a
+   small accent square, its text grey (the Community Figma); the Dealer page keeps its glass card */
+main > .section.hero-container .hero-wrapper .hero.dealer.slide-in {
+  --dealer-card-bg: var(--color-white);
+  --dealer-card-color: rgb(35 35 35 / 70%);
+
+  .dealer-card {
+    color: var(--color-gray-90);
+    backdrop-filter: none;
+  }
+
+  .dealer-card-copy .dealer-card-title::before {
+    content: '';
+    display: inline-block;
+    width: 0.375em;
+    height: 0.375em;
+    margin-right: 0.5em;
+    border-radius: 1px;
+    background-color: var(--color-accent);
+    vertical-align: 0.15em;
+  }
+}
+
+/* Slide-In Entrance (the Community hero), desktop: the Community Figma's type and sizes on the
+   1280 × 720 frame (--u); the Dealer page keeps its own */
+@media (width >= 900px) {
+  main > .section.hero-container .hero-wrapper .hero.dealer.slide-in {
+    /* the card's foot 54 above the screen's (top 494) */
+    --dealer-card-foot: calc(54 * var(--u));
+
+    /* "JSW Community": New Science Regular 14 / 135%, 3%, uppercase, 468 wide */
+    .dealer-status {
+      max-width: calc(468 * var(--u));
+      font-size: calc(14 * var(--u));
+      font-weight: var(--font-weight-regular);
+      line-height: 1.35;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* the title: New Science Medium Extended 40 / 120%, 1%, uppercase, 468 wide */
+    .heading {
+      max-width: calc(468 * var(--u));
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    /* the line under it: New Science Medium 18 / 140%, 0%, 468 wide */
+    .dealer-address {
+      max-width: calc(468 * var(--u));
+      font-size: calc(18 * var(--u));
+      font-weight: var(--font-weight-medium);
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    /* "Join us": 220 × 40, radius 8, 12 at the sides, its label and "+" at either end; the label
+       New Science Regular 12 / 135%, 3%, uppercase */
+    .cta.button:not(.cta-secondary) {
+      justify-content: space-between;
+      width: calc(220 * var(--u));
+      min-width: 0;
+      height: max(40px, calc(40 * var(--u)));
+      padding: 0 calc(12 * var(--u));
+      border-radius: calc(8 * var(--u));
+      font-size: calc(12 * var(--u));
+      line-height: 1.35;
+      letter-spacing: 0.03em;
+    }
+
+    /* the button at the foot, beside the card's; the copy above it stands well clear, as the
+       Figma (the title's caps at about 271 on the frame) */
+    .cta-wrapper {
+      margin-top: calc(206 * var(--u));
+    }
+
+    .cta-icon {
+      display: inline-flex;
+      flex: 0 0 auto;
+      width: calc(12 * var(--u));
+      height: calc(12 * var(--u));
+
+      .cta-icon-img {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    /* "Upcoming event": New Science Medium 16 / 95%, -3%, uppercase */
+    .dealer-card-copy .dealer-card-title {
+      letter-spacing: -0.03em;
+    }
+
+    /* the event: New Science Medium 12 / 150% */
+    .dealer-card-copy .dealer-card-title + .dealer-card-text {
+      font-size: calc(12 * var(--u));
+      font-weight: var(--font-weight-medium);
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+  }
+}

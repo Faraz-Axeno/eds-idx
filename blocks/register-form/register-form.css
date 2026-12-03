@@ -965,44 +965,58 @@ main > .section.register-form-container:has(> .register-form-wrapper > .register
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 29.3125rem;
+
+  /* Figma: the card 466 wide at left 750, top 136 (64 from the right); the text 640 wide */
+  grid-template-columns: minmax(0, 1fr) 29.125rem;
   align-content: start;
-  gap: 0 3rem;
+  gap: 0 2.875rem;
   box-sizing: border-box;
-  padding: 8.4375rem 3.5625rem 2rem 4rem;
+  padding: 8.5rem 4rem 2rem;
   color: var(--color-white);
 
   > .default-content-wrapper {
     position: relative;
     z-index: 1;
-    max-width: 42rem;
+    max-width: 40rem;
     margin: 0;
     padding: 0;
 
-    > p:first-child {
+    /* "JSW Community", Figma: New Science Regular 14 / 115%, -1%, #f2f2f2; in the editor each
+       text sits in its own wrapper */
+    > p:first-child,
+    > .prosemirror-editor:first-child p {
       margin: 0 0 0.625rem;
       font-size: 0.875rem;
-      line-height: 1.2;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
+      font-weight: var(--font-weight-regular);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      text-transform: none;
+      color: #f2f2f2;
     }
 
+    /* the heading, Figma: New Science Medium Extended 40 / 120%, 1%, uppercase, white */
     > :is(h1, h2) {
       margin: 0;
       font-family: var(--font-family-display);
-      font-size: 2.75rem;
-      font-weight: var(--font-weight-regular);
-      line-height: 1;
+      font-size: 2.5rem;
+      font-weight: var(--font-weight-medium);
+      line-height: 1.2;
+      letter-spacing: 0.01em;
       text-transform: uppercase;
-      color: inherit;
+      color: var(--color-white);
     }
 
-    /* stylelint-disable-next-line no-descending-specificity -- the line under the heading */
-    > :is(h1, h2) + p {
+    /* the line under the heading (the last paragraph), Figma: New Science Regular 16 / 140%,
+       0%, #e6e6e6 */
+    /* stylelint-disable-next-line no-descending-specificity -- the label rule above is another p */
+    > p:last-child,
+    > .prosemirror-editor:last-child p {
       margin: 1rem 0 0;
-      font-size: 1.125rem;
+      font-size: 1rem;
+      font-weight: var(--font-weight-regular);
       line-height: 1.4;
-      color: rgb(255 255 255 / 85%);
+      letter-spacing: 0;
+      color: #e6e6e6;
     }
   }
 
@@ -1052,7 +1066,9 @@ main > .section.register-form-container:has(> .register-form-wrapper > .register
       width: 100%;
       max-height: calc(100svh - 9rem);
       margin: 0;
-      padding: 1.875rem 2.25rem 1.5rem;
+
+      /* Figma: 466 wide, 36 in from each edge, radius 20 */
+      padding: 2.25rem;
       border-radius: 1.25rem;
       background-color: var(--color-white);
 
@@ -1062,25 +1078,34 @@ main > .section.register-form-container:has(> .register-form-wrapper > .register
       }
     }
 
+    /* "Become a member", Figma: New Science Medium Extended 24 / 135%, -1%, uppercase, #191919;
+       10 above the text (the card's gap) */
     .heading {
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.625rem;
       font-family: var(--font-family-display);
-      font-size: 1.75rem;
-      font-weight: var(--font-weight-regular);
-      line-height: 1.1;
-      text-transform: uppercase;
-      color: #111;
-    }
-
-    .intro {
-      margin-bottom: 1.125rem;
-      font-size: 1rem;
+      font-size: 1.5rem;
+      font-weight: var(--font-weight-medium);
       line-height: 1.35;
-      color: #555;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: #191919;
     }
 
+    /* the text under it, Figma: New Science Medium 14 / 145%, 0%, at 60%; 10 above the fields */
+    .intro {
+      margin-bottom: 0.625rem;
+      font-size: 0.875rem;
+      font-weight: var(--font-weight-medium);
+      line-height: 1.45;
+      letter-spacing: 0;
+      color: rgb(25 25 25 / 60%);
+    }
+
+    /* the fields, Figma: 47 tall, 15 in, radius 8 (first and last name 191 wide, 12 apart) */
     .input {
-      height: 2.75rem;
+      box-sizing: border-box;
+      height: 2.9375rem;
+      padding-inline: 0.9375rem;
       border-radius: 0.5rem;
       color: #111;
 
@@ -1089,7 +1114,25 @@ main > .section.register-form-container:has(> .register-form-wrapper > .register
       }
     }
 
+    .row.names {
+      gap: 0.75rem;
+    }
+
+    /* the card's parts 10 apart (Figma): the fields, the consent, the button, the privacy text */
+    .fields:not([hidden]) {
+      gap: 0.625rem;
+    }
+
+    .field:has(.consent) {
+      margin-top: 0;
+    }
+
+    /* the consent, Figma: New Science Medium 11 / 140%, 1% */
     .consent {
+      font-size: 0.6875rem;
+      font-weight: var(--font-weight-medium);
+      line-height: 1.4;
+      letter-spacing: 0.01em;
       color: #333;
     }
 
@@ -1113,6 +1156,9 @@ main > .section.register-form-container:has(> .register-form-wrapper > .register
     .submit {
       min-width: 8rem;
       height: 2.9375rem;
+
+      /* in the fields' column: their 10 gap is its own */
+      margin-top: 0;
       border-radius: 0.5rem;
       background: #000;
       color: var(--color-white);
@@ -1129,7 +1175,7 @@ main > .section.register-form-container:has(> .register-form-wrapper > .register
     }
 
     .notice {
-      margin-top: 1.125rem;
+      margin-top: 0.625rem;
       color: #777;
       opacity: 1;
     }

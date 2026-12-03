@@ -650,8 +650,16 @@ export default function decorateFeatures(block, ul) {
       return;
     }
     closing = true;
-    if (stats) closeSheet();
-    else closeDrawer();
+    if (stats) {
+      closeSheet();
+    } else {
+      // the page is live again as the drawer slides out: a swipe straight after the tap moves
+      // the page (the snap engine pages again once the page isn't held), and the drawer on its
+      // way out no longer takes touches (.is-closing, cards-features-tiles.css)
+      document.documentElement.classList.remove(OPEN_CLASS);
+      dialog.classList.add('is-closing');
+      closeDrawer();
+    }
     finished().then(() => dialog.close(), () => {});
   };
 
@@ -693,6 +701,7 @@ export default function decorateFeatures(block, ul) {
   dialog.addEventListener('close', () => {
     stop();
     closing = false;
+    dialog.classList.remove('is-closing');
     swapping = false;
     document.documentElement.classList.remove(OPEN_CLASS);
     // back to the card that was opened
@@ -705,6 +714,11 @@ export default function decorateFeatures(block, ul) {
   });
   parts.close.addEventListener('click', userClose);
   parts.back.addEventListener('click', userClose);
+  // a link in the drawer's copy (e.g. "Join the community", a jump down the page): the drawer
+  // slides away as the page goes there, rather than staying open over it
+  parts.text.addEventListener('click', (e) => {
+    if (e.target.closest('a[href]')) userClose(e);
+  });
   parts.next?.addEventListener('click', (e) => {
     if (!swapping) trackFeature('feature-next', current, e);
     showNext();
