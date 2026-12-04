@@ -62,6 +62,16 @@ export default function decorateManifesto(block, textCell) {
   let i = 0;
   textCell.querySelectorAll(':scope > :is(h1, h2, h3, h4, h5, h6, p)').forEach((group) => {
     group.classList.add('manifesto-group');
+    // a line per line break; plain text without any (a heading in Universal Editor can't hold
+    // one) splits at its sentences' ends instead, a space or none before the next capital
+    if (!group.querySelector('br') && !group.children.length) {
+      const sentences = group.textContent.trim().split(/(?<=[.!?])\s*(?=[A-Z])/);
+      if (sentences.length > 1) {
+        group.replaceChildren(...sentences.flatMap((text, k) => (k
+          ? [document.createElement('br'), document.createTextNode(text)]
+          : [document.createTextNode(text)])));
+      }
+    }
     const parts = [[]];
     [...group.childNodes].forEach((node) => {
       if (node.nodeName === 'BR') parts.push([]);

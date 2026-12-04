@@ -380,6 +380,10 @@ async function loadEager(doc) {
   if (getMetadata('snap-fixes').trim().toLowerCase() === 'combat') {
     document.body.classList.add('snap-combat');
   }
+  // "Snap Fixes" Glide: on touch screens the snap glides as on desktop (section-snap.js)
+  if (getMetadata('snap-fixes').trim().toLowerCase() === 'glide') {
+    document.body.classList.add('snap-glide');
+  }
 
   // Adobe Client Data Layer must exist before any block decorates and before
   // the pageView push, so it is the first thing set up in the eager phase.

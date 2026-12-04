@@ -112,7 +112,9 @@ export default async function initSectionSnap(main) {
   // touch screens: a swipe is answered faster and the move starts at speed (it carries on the
   // keep the slower glide
   const touchScreen = window.matchMedia('(pointer: coarse)');
-  const SNAP = () => (touchScreen.matches
+  // a page whose "Snap Fixes" is Glide (body.snap-glide, scripts.js) glides on touch screens too
+  const glideOnTouch = document.body.classList.contains('snap-glide');
+  const SNAP = () => (touchScreen.matches && !glideOnTouch
     ? { duration: 0.75, ease: 'power3.out' }
     : { duration: 1.2, ease: 'power2.inOut' });
 

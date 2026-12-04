@@ -76,7 +76,7 @@
         "valueType": "string",
         "name": "snap-fixes",
         "label": "Snap Fixes",
-        "description": "Scrolling only, no styling. Combat: no lines between sections on phones.",
+        "description": "Scrolling only, no styling. Combat: no lines between sections on phones. Glide: phones and tablets snap from section to section with the desktop glide.",
         "value": "",
         "options": [
           {
@@ -86,6 +86,10 @@
           {
             "name": "Combat",
             "value": "combat"
+          },
+          {
+            "name": "Glide",
+            "value": "glide"
           }
         ]
       },
