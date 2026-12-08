@@ -175,8 +175,9 @@
       .ft-card:nth-child(3) { --tl-i: 2; }
       .ft-card:nth-child(n + 4) { --tl-i: 3; }
 
-      /* the entrance: each card rises in, 1s after the one before, its copy a little after it
-         (as the prototype); leaving, they go at once, ready to come in again */
+      /* the entrance: each card rises in whole, its picture, label, title and "+" together,
+         0.3s after the one before; leaving, they go at once, ready to come in
+         again */
       @media (prefers-reduced-motion: no-preference) {
         .ft-card {
           opacity: 0;
@@ -186,26 +187,14 @@
             translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .ft-card :is(.card-body, .ft-open) {
-          translate: 0 calc(40 * var(--tl-u));
-          transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        &.is-revealed {
-          .ft-card {
-            opacity: 1;
-            translate: 0 0;
-            transition-delay: calc(0.7s + var(--tl-i, 0) * 1s);
-          }
-
-          .ft-card :is(.card-body, .ft-open) {
-            translate: 0 0;
-            transition-delay: calc(0.95s + var(--tl-i, 0) * 1s);
-          }
+        &.is-revealed .ft-card {
+          opacity: 1;
+          translate: 0 0;
+          transition-delay: calc(0.5s + var(--tl-i, 0) * 0.3s);
         }
 
         /* passed on down the page: in place at once when scrolled back up to */
-        &.is-lit :is(.ft-card, .ft-card .card-body, .ft-card .ft-open) {
+        &.is-lit .ft-card {
           transition: none;
         }
       }
